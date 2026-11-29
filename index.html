@@ -1,0 +1,1957 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>R&D Project & Compliance System - PT Erela</title>
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <!-- DataTables CSS -->
+  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
+  <style>
+    :root {
+      --primary: #143642;
+      --primary-dark: #0d242c;
+      --accent-green: #16a34a;
+      --accent-green-hover: #15803d;
+      --gold: #c49a6c;
+      --bg-page: #f1f5f9;
+      --card-bg: #ffffff;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif; }
+    body { margin: 0; background: var(--bg-page); color: var(--text-main); }
+
+    /* =====================================================================
+       HALAMAN LOGIN PROFESIONAL (SPLIT-SCREEN CARD DENGAN LOGO & ILUSTRASI)
+       ===================================================================== */
+    .login-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      background: radial-gradient(circle at top left, #1b4958 0%, #0d242c 60%, #08181e 100%);
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 980px;
+      min-height: 560px;
+      background: #ffffff;
+      border-radius: 28px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.38);
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      overflow: hidden;
+      animation: fadeSlideUp 0.5s ease-out;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .login-left {
+      padding: 44px 48px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      background: #ffffff;
+    }
+
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-bottom: 26px;
+    }
+
+    .brand-logo-img {
+      height: 56px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .brand-divider {
+      width: 1.5px;
+      height: 36px;
+      background: #e2e8f0;
+    }
+
+    .brand-dept {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--primary);
+      line-height: 1.35;
+    }
+
+    .login-title {
+      font-size: 26px;
+      font-weight: 800;
+      color: #0f172a;
+      margin: 0 0 6px 0;
+    }
+
+    .login-subtitle {
+      font-size: 13.5px;
+      color: var(--text-muted);
+      margin: 0 0 28px 0;
+      line-height: 1.5;
+    }
+
+    .form-group { margin-bottom: 18px; }
+    .form-label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 7px;
+      padding-left: 6px;
+    }
+
+    .pill-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .pill-icon {
+      position: absolute;
+      left: 18px;
+      color: #64748b;
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .pill-input {
+      width: 100%;
+      padding: 13px 44px 13px 44px;
+      border-radius: 999px;
+      border: 1.5px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 14px;
+      color: #0f172a;
+      transition: all 0.2s ease;
+      outline: none;
+    }
+
+    .pill-input:focus {
+      border-color: var(--accent-green);
+      background: #ffffff;
+      box-shadow: 0 0 0 4px rgba(22, 163, 74, 0.12);
+    }
+
+    .toggle-pass-btn {
+      position: absolute;
+      right: 16px;
+      background: none;
+      border: none;
+      cursor: pointer;
+      color: #64748b;
+      font-size: 15px;
+      padding: 4px;
+    }
+
+    .btn-login-submit {
+      width: 100%;
+      padding: 14px;
+      margin-top: 8px;
+      border: none;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #16a34a 0%, #0f766e 100%);
+      color: #ffffff;
+      font-size: 15px;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      cursor: pointer;
+      box-shadow: 0 10px 22px rgba(22, 163, 74, 0.28);
+      transition: transform 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .btn-login-submit:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 26px rgba(22, 163, 74, 0.35);
+    }
+
+    .btn-login-submit:disabled {
+      opacity: 0.7;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .login-error-box {
+      display: none;
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      color: #b91c1c;
+      font-size: 12.5px;
+      font-weight: 600;
+      padding: 10px 16px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+    }
+
+    .login-footer-note {
+      margin-top: 24px;
+      font-size: 11.5px;
+      color: #94a3b8;
+      text-align: center;
+    }
+
+    /* Sisi Kanan Login: Ilustrasi Farmasi / Laboratorium R&D Modern */
+    .login-right {
+      position: relative;
+      background: linear-gradient(155deg, #0f3d3e 0%, #14532d 55%, #064e3b 100%);
+      padding: 40px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      overflow: hidden;
+    }
+
+    .login-right::before {
+      content: '';
+      position: absolute;
+      width: 340px;
+      height: 340px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(196, 154, 108, 0.22) 0%, transparent 70%);
+      top: -60px;
+      right: -80px;
+    }
+
+    .login-right-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 600;
+      width: fit-content;
+      z-index: 1;
+    }
+
+    .illustration-box {
+      position: relative;
+      z-index: 1;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin: 12px 0;
+    }
+
+    .login-right-caption {
+      position: relative;
+      z-index: 1;
+    }
+
+    .login-right-caption h3 {
+      font-size: 19px;
+      font-weight: 700;
+      margin: 0 0 8px 0;
+      color: #f8fafc;
+    }
+
+    .login-right-caption p {
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: rgba(241, 245, 249, 0.82);
+      margin: 0 0 14px 0;
+    }
+
+    .feature-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .feature-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.13);
+      color: #ecfdf5;
+    }
+
+    @media (max-width: 820px) {
+      .login-card { grid-template-columns: 1fr; max-width: 460px; }
+      .login-right { display: none; }
+      .login-left { padding: 36px 28px; }
+    }
+
+    /* =====================================================================
+       DASHBOARD UTAMA (NAVBAR DENGAN LOGO ERELA & TABS)
+       ===================================================================== */
+    #appContainer { display: none; min-height: 100vh; }
+
+    .topbar {
+      background: #ffffff;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 28px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .topbar-logo {
+      height: 40px;
+      width: auto;
+      object-fit: contain;
+    }
+
+    .topbar-title-wrap h1 {
+      font-size: 16px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--primary);
+    }
+
+    .topbar-title-wrap span {
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .user-chip {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+    }
+
+    .role-badge {
+      background: #dcfce7;
+      color: #166534;
+      font-weight: 700;
+      font-size: 10.5px;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .main-content {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 22px 28px 48px;
+    }
+
+    /* KPI Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 16px;
+      margin-bottom: 22px;
+    }
+
+    .kpi-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.03);
+    }
+
+    .kpi-label { font-size: 12px; font-weight: 600; color: var(--text-muted); margin-bottom: 6px; }
+    .kpi-val { font-size: 26px; font-weight: 800; color: var(--text-main); }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 4px; }
+
+    /* Navigation Tabs */
+    .nav-tabs {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 10px 18px;
+      background: transparent;
+      border: none;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .tab-btn:hover { color: var(--primary); }
+    .tab-btn.active {
+      color: var(--primary);
+      border-bottom-color: var(--accent-green);
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    /* Panel Card & Toolbar */
+    .panel-card {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .panel-title {
+      font-size: 18px;
+      font-weight: 800;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    .toolbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .filter-select {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      font-size: 13px;
+      font-weight: 600;
+      background: #ffffff;
+      color: #1e293b;
+      outline: none;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 10px;
+      border: none;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .btn-sm { padding: 6px 11px; font-size: 12px; border-radius: 8px; }
+    .btn-primary { background: #1e3a5f; color: #ffffff; }
+    .btn-primary:hover { background: #152a45; }
+    .btn-success { background: #16a34a; color: #ffffff; }
+    .btn-success:hover { background: #15803d; }
+    .btn-warning { background: #d97706; color: #ffffff; }
+    .btn-warning:hover { background: #b45309; }
+    .btn-danger { background: #dc2626; color: #ffffff; }
+    .btn-danger:hover { background: #b91c1c; }
+    .btn-outline { background: #ffffff; border: 1px solid #cbd5e1; color: #334155; }
+    .btn-outline:hover { background: #f8fafc; }
+
+    /* Badges */
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .bg-green { background: #dcfce7; color: #166534; }
+    .bg-red { background: #fee2e2; color: #991b1b; }
+    .bg-yellow { background: #fef3c7; color: #92400e; }
+    .bg-blue { background: #dbeafe; color: #1e40af; }
+    .bg-purple { background: #f3e8ff; color: #6b21a8; }
+    .bg-teal { background: #ccfbf1; color: #115e59; }
+    .bg-gray { background: #f1f5f9; color: #475569; }
+
+    /* Progress Bar */
+    .prog-wrap {
+      width: 100%;
+      height: 7px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 5px;
+    }
+    .prog-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #16a34a, #0d9488);
+      border-radius: 999px;
+    }
+
+    /* Tables & DataTables overrides */
+    table.dataTable {
+      width: 100% !important;
+      border-collapse: collapse;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+    table.dataTable thead th {
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 700;
+      border-bottom: 2px solid #e2e8f0 !important;
+      padding: 12px 10px;
+      text-align: left;
+    }
+    table.dataTable tbody td {
+      padding: 12px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }
+    table.dataTable tbody tr:hover { background: #f8fafc; }
+
+    .action-group {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    /* Modals */
+    .modal-bg {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      backdrop-filter: blur(3px);
+      z-index: 100;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal {
+      background: #ffffff;
+      border-radius: 20px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px 28px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.25);
+    }
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .form-full { grid-column: span 2; }
+    .field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 5px;
+    }
+    .field-input {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 13px;
+      outline: none;
+    }
+    .field-input:focus { border-color: #16a34a; }
+    .field-input[readonly] { background: #f1f5f9; color: #64748b; }
+
+    .review-context-banner {
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      border-radius: 12px;
+      padding: 12px 16px;
+      margin-bottom: 16px;
+      font-size: 12.5px;
+      color: #166534;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- =====================================================================
+       1. HALAMAN LOGIN PROFESIONAL PT ERELA
+       ===================================================================== -->
+  <div id="loginView" class="login-wrapper">
+    <div class="login-card">
+      <!-- Kolom Kiri: Logo PT Erela & Form Login -->
+      <div class="login-left">
+        <div class="brand-header">
+          <img src="data:image/png;base64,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" alt="Logo PT Erela" class="brand-logo-img">
+          <div class="brand-divider"></div>
+          <div class="brand-dept">Research &amp; Development<br>Postcom &amp; Compliance</div>
+        </div>
+
+        <h2 class="login-title">Selamat Datang</h2>
+        <p class="login-subtitle">Masuk untuk memantau progres formulasi project dan review compliance dokumen bahan baku.</p>
+
+        <div id="loginError" class="login-error-box"></div>
+
+        <form onsubmit="handleLogin(event)">
+          <div class="form-group">
+            <label class="form-label">Username atau Email</label>
+            <div class="pill-input-wrap">
+              <span class="pill-icon">👤</span>
+              <input type="text" id="loginIdentifier" class="pill-input" placeholder="Masukkan username atau email..." required autocomplete="username">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Password</label>
+            <div class="pill-input-wrap">
+              <span class="pill-icon">🔒</span>
+              <input type="password" id="loginPassword" class="pill-input" placeholder="Masukkan password..." required autocomplete="current-password">
+              <button type="button" class="toggle-pass-btn" onclick="togglePasswordVisibility()" title="Tampilkan/Sembunyikan Password">👁️</button>
+            </div>
+          </div>
+
+          <button type="submit" id="btnLogin" class="btn-login-submit">Masuk ke Sistem →</button>
+        </form>
+
+        <div class="login-footer-note">
+          © 2026 PT Erela — Sistem Informasi Manajemen R&amp;D Postcom
+        </div>
+      </div>
+
+      <!-- Kolom Kanan: Ilustrasi Vektor Farmasi / Laboratorium & Highlight Sistem -->
+      <div class="login-right">
+        <div class="login-right-badge">
+          <span>🧪</span> R&amp;D Quality &amp; Regulatory Portal
+        </div>
+
+        <div class="illustration-box">
+          <!-- Ilustrasi SVG Laboratorium Farmasi & Molekul Modern -->
+          <svg viewBox="0 0 360 250" width="100%" height="225" xmlns="http://www.w3.org/2000/svg">
+            <defs>
+              <linearGradient id="glassGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity="0.28"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0.06"/>
+              </linearGradient>
+              <linearGradient id="liquidGreen" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#34d399"/>
+                <stop offset="100%" stop-color="#059669"/>
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#e5c196"/>
+                <stop offset="100%" stop-color="#c49a6c"/>
+              </linearGradient>
+            </defs>
+
+            <!-- Latar Lingkaran Halus -->
+            <circle cx="180" cy="128" r="102" fill="rgba(255,255,255,0.06)" />
+            <circle cx="180" cy="128" r="76" fill="rgba(255,255,255,0.05)" stroke="rgba(255,255,255,0.14)" stroke-dasharray="4 4"/>
+
+            <!-- Struktur Molekul Kiri Atas -->
+            <g stroke="#a7f3d0" stroke-width="2" fill="none" opacity="0.85">
+              <polygon points="75,55 95,43 115,55 115,78 95,90 75,78"/>
+              <line x1="115" y1="55" x2="135" y2="44"/>
+              <line x1="75" y1="78" x2="56" y2="89"/>
+            </g>
+            <circle cx="95" cy="43" r="4.5" fill="#fbbf24"/>
+            <circle cx="115" cy="78" r="4.5" fill="#34d399"/>
+            <circle cx="56" cy="89" r="4" fill="#ffffff"/>
+
+            <!-- Kartu Dashboard Mini Kanan Atas -->
+            <rect x="218" y="42" width="104" height="62" rx="12" fill="url(#glassGrad)" stroke="rgba(255,255,255,0.28)"/>
+            <circle cx="235" cy="60" r="7" fill="#34d399"/>
+            <path d="M232 60 L234.5 62.5 L239 57.5" stroke="#064e3b" stroke-width="2" fill="none" stroke-linecap="round"/>
+            <rect x="249" y="55" width="58" height="5" rx="2.5" fill="#ffffff" opacity="0.85"/>
+            <rect x="249" y="64" width="40" height="4" rx="2" fill="#a7f3d0" opacity="0.65"/>
+            <rect x="230" y="80" width="80" height="8" rx="4" fill="rgba(255,255,255,0.18)"/>
+            <rect x="230" y="80" width="62" height="8" rx="4" fill="url(#goldGrad)"/>
+
+            <!-- Labu Erlenmeyer Utama di Tengah -->
+            <path d="M162 66 H198 V94 L232 168 C236 177 229 188 219 188 H141 C131 188 124 177 128 168 L162 94 Z"
+                  fill="url(#glassGrad)" stroke="#ffffff" stroke-width="2.5"/>
+            <!-- Cairan Hijau di dalam Labu -->
+            <path d="M144 136 H216 L229 166 C232 174 226 183 217 183 H143 C134 183 128 174 131 166 Z"
+                  fill="url(#liquidGreen)" opacity="0.92"/>
+            <!-- Gelembung Reaksi -->
+            <circle cx="168" cy="158" r="5" fill="#ffffff" opacity="0.65"/>
+            <circle cx="192" cy="149" r="3.5" fill="#ffffff" opacity="0.75"/>
+            <circle cx="180" cy="169" r="4" fill="#ffffff" opacity="0.55"/>
+            <circle cx="182" cy="116" r="4" fill="#a7f3d0" opacity="0.7"/>
+            <!-- Leher Labu -->
+            <rect x="157" y="60" width="46" height="8" rx="4" fill="#e2e8f0"/>
+
+            <!-- Kapsul & Tablet Farmasi Kiri Bawah -->
+            <g transform="translate(64, 145) rotate(-25)">
+              <rect x="0" y="0" width="54" height="22" rx="11" fill="#ffffff"/>
+              <path d="M27 0 H43 C49.1 0 54 4.9 54 11 C54 17.1 49.1 22 43 22 H27 Z" fill="url(#goldGrad)"/>
+            </g>
+
+            <!-- Badge Verified Compliance Kanan Bawah -->
+            <rect x="224" y="142" width="96" height="44" rx="12" fill="rgba(16, 185, 129, 0.25)" stroke="#6ee7b7" stroke-width="1.5"/>
+            <text x="272" y="162" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="700">GMP &amp; HALAL</text>
+            <text x="272" y="176" text-anchor="middle" fill="#a7f3d0" font-size="10" font-weight="600">✓ COMPLY READY</text>
+
+            <!-- Garis Meja Lab -->
+            <line x1="45" y1="194" x2="315" y2="194" stroke="rgba(255,255,255,0.3)" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </div>
+
+        <div class="login-right-caption">
+          <h3>Terintegrasi &amp; Real-Time Compliance</h3>
+          <p>Pantau kesiapan bahan baku API maupun Excipient, masa berlaku sertifikat GMP/Halal, hingga target jadwal Pilot dalam satu platform terpadu.</p>
+          <div class="feature-pills">
+            <span class="feature-pill">✓ Tracking Pilot</span>
+            <span class="feature-pill">✓ Review Supervisor</span>
+            <span class="feature-pill">✓ Export Rangkuman</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =====================================================================
+       2. APLIKASI UTAMA (DASHBOARD R&D)
+       ===================================================================== -->
+  <div id="appContainer">
+    <header class="topbar">
+      <div class="topbar-left">
+        <img src="data:image/png;base64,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" alt="PT Erela" class="topbar-logo">
+        <div class="topbar-title-wrap">
+          <h1>Sistem Manajemen R&amp;D Postcom</h1>
+          <span>Monitoring Progres Formulasi &amp; Compliance Bahan Baku</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="user-chip">
+          <strong id="displayUserName">User</strong>
+          <span class="role-badge" id="displayUserRole">ROLE</span>
+        </div>
+        <button class="btn btn-sm btn-outline" onclick="loadAllData()">🔄 Refresh</button>
+        <button class="btn btn-sm btn-danger" onclick="logout()">Keluar</button>
+      </div>
+    </header>
+
+    <main class="main-content">
+      <!-- KPI Summary -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <div class="kpi-label">Total Project Aktif</div>
+          <div class="kpi-val" id="kpiTotalProj">0</div>
+          <div class="kpi-sub">Postcom3 &amp; Postcom4</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Alert Jadwal Pilot</div>
+          <div class="kpi-val" style="color:#d97706;" id="kpiWarnProj">0</div>
+          <div class="kpi-sub">Warning / Critical / Overdue</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Bahan Baku Project Comply</div>
+          <div class="kpi-val" style="color:#16a34a;" id="kpiBomComply">0</div>
+          <div class="kpi-sub">Siap digunakan untuk Pilot</div>
+        </div>
+        <div class="kpi-card">
+          <div class="kpi-label">Bahan Baku Not Comply</div>
+          <div class="kpi-val" style="color:#dc2626;" id="kpiBomNotComply">0</div>
+          <div class="kpi-sub">Perlu review dokumen / sampel</div>
+        </div>
+      </div>
+
+      <!-- Navigation Tabs -->
+      <div class="nav-tabs">
+        <button class="tab-btn active" onclick="switchTab('tabProjects', this)">📊 Tracking Progres Project</button>
+        <button class="tab-btn" onclick="switchTab('tabBOM', this)">🧪 Status Bahan Baku per Project</button>
+        <button class="tab-btn" onclick="switchTab('tabMasterBB', this)">📚 Katalog Master Bahan Baku</button>
+        <button class="tab-btn" id="btnTabUsers" style="display:none;" onclick="switchTab('tabUsers', this)">⚙️ Admin: Kelola Pengguna</button>
+      </div>
+
+      <!-- TAB 1: TRACKING PROGRES PROJECT -->
+      <div id="tabProjects" class="tab-pane active">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Daftar &amp; Progres Project R&amp;D</h2>
+            <div class="toolbar-actions">
+              <select id="filterTimProj" class="filter-select" onchange="renderProjectsTable()">
+                <option value="">Semua Tim</option>
+                <option value="Postcom3">Postcom3</option>
+                <option value="Postcom4">Postcom4</option>
+              </select>
+              <button id="btnAddProject" class="btn btn-primary" onclick="openAddProjectModal()">+ Add Project Baru</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table id="tblProjects" class="display">
+              <thead>
+                <tr>
+                  <th>Project &amp; PIC</th>
+                  <th>Stage &amp; Progres</th>
+                  <th>Target Pilot &amp; Alert</th>
+                  <th>Kesiapan Bahan Baku</th>
+                  <th>Issue / Kendala</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyProjects"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 2: RINCIAN STATUS BAHAN BAKU PER PROJECT (DILENGKAPI FITUR REVIEW SUPERVISOR) -->
+      <div id="tabBOM" class="tab-pane">
+        <div class="panel-card">
+          <div class="panel-header">
+            <div>
+              <h2 class="panel-title">Rincian Status Bahan Baku per Project</h2>
+              <small style="color:#64748b;">Supervisor dapat langsung melakukan <strong>Review Dokumen &amp; Status Compliance</strong> dari kolom Aksi pada setiap baris bahan baku.</small>
+            </div>
+            <div class="toolbar-actions">
+              <select id="filterProjectBOM" class="filter-select" onchange="renderBOMTable()">
+                <option value="">Semua Project</option>
+              </select>
+              <select id="filterStatusBOM" class="filter-select" onchange="renderBOMTable()">
+                <option value="">Semua Status</option>
+                <option value="Comply">Comply</option>
+                <option value="Not Comply">Not Comply</option>
+              </select>
+              <button class="btn btn-primary" onclick="openAddBOMModal()">+ Add Bahan ke Project</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table id="tblBOM" class="display">
+              <thead>
+                <tr>
+                  <th>Project</th>
+                  <th>Kode &amp; Nama Bahan Baku</th>
+                  <th>Klasifikasi (Status &amp; Jenis)</th>
+                  <th>Manufacture</th>
+                  <th>Status Sampel</th>
+                  <th>Status Compliance</th>
+                  <th>Keterangan Dokumen</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyBOM"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 3: KATALOG MASTER BAHAN BAKU -->
+      <div id="tabMasterBB" class="tab-pane">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Katalog Master Bahan Baku (Single Source of Truth)</h2>
+            <div class="toolbar-actions">
+              <select id="filterJenisMaster" class="filter-select" onchange="renderMasterBBTable()">
+                <option value="">Existing &amp; Baru</option>
+                <option value="Existing">Existing</option>
+                <option value="Baru">Baru</option>
+              </select>
+              <select id="filterKategoriMaster" class="filter-select" onchange="renderMasterBBTable()">
+                <option value="">API &amp; Excipient</option>
+                <option value="API">API</option>
+                <option value="Excipient">Excipient</option>
+              </select>
+              <button id="btnAddMasterBB" class="btn btn-primary" onclick="openMasterBBModal(null)">+ Add Bahan Baku Master</button>
+            </div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table id="tblMasterBB" class="display">
+              <thead>
+                <tr>
+                  <th>Kode &amp; Nama Bahan</th>
+                  <th>Klasifikasi</th>
+                  <th>Manufacture</th>
+                  <th>SP &amp; MP</th>
+                  <th>Sertifikat Halal</th>
+                  <th>Sertifikat GMP</th>
+                  <th>DMF / VMA</th>
+                  <th>Status Master</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyMasterBB"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- TAB 4: ADMIN KELOLA PENGGUNA -->
+      <div id="tabUsers" class="tab-pane">
+        <div class="panel-card">
+          <div class="panel-header">
+            <h2 class="panel-title">Manajemen Pengguna &amp; Hak Akses</h2>
+            <button class="btn btn-primary" onclick="openUserModal(null)">+ Tambah Pengguna</button>
+          </div>
+          <div style="overflow-x:auto;">
+            <table id="tblUsers" class="display">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Nama Lengkap</th>
+                  <th>Email</th>
+                  <th>Role</th>
+                  <th>Tim Postcom</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="tbodyUsers"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- =====================================================================
+       MODAL-MODAL INTERAKTIF
+       ===================================================================== -->
+
+  <!-- MODAL 1: REVIEW SUPERVISOR / EDIT DOKUMEN BAHAN BAKU (BISA DIBUKA DARI BOM MAUPUN MASTER) -->
+  <div class="modal-bg" id="modalMasterBB">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="margin:0;" id="modalMasterBBTitle">🔍 Review Dokumen &amp; Compliance Bahan Baku</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('modalMasterBB')">✕</button>
+      </div>
+
+      <div id="bomReviewBanner" class="review-context-banner" style="display:none;">
+        <strong>Konteks Project:</strong> <span id="ctxProjectLabel">-</span><br>
+        <small>Perubahan dokumen SP, MP, Halal, GMP, DMF, maupun Status Sampel di bawah ini akan otomatis memperbarui Master Bahan Baku dan menghitung ulang status Compliance project.</small>
+      </div>
+
+      <form onsubmit="submitMasterOrBOMReview(event)">
+        <input type="hidden" id="bbMode" value="MASTER">
+        <input type="hidden" id="bbOriginalIdMaster">
+        <input type="hidden" id="bbIdBOM">
+        <input type="hidden" id="bbKodeProjectCtx">
+
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Kode Bahan Baku *</label>
+            <input type="text" id="bbKode" class="field-input" required placeholder="Contoh: 5000B009">
+          </div>
+          <div>
+            <label class="field-label">Nama Bahan Baku *</label>
+            <input type="text" id="bbNama" class="field-input" required placeholder="Contoh: Betamethasone Valerate">
+          </div>
+
+          <div>
+            <label class="field-label">Status Bahan (Existing / Baru)</label>
+            <select id="bbJenis" class="field-input">
+              <option value="Existing">Existing</option>
+              <option value="Baru">Baru</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Kategori Bahan (API / Excipient)</label>
+            <select id="bbKategori" class="field-input">
+              <option value="API">API</option>
+              <option value="Excipient">Excipient</option>
+            </select>
+          </div>
+
+          <div class="form-full">
+            <label class="field-label">Manufacture / Pabrikan *</label>
+            <input type="text" id="bbManufacture" class="field-input" required placeholder="Nama pabrikan & negara asal">
+          </div>
+
+          <!-- Field Khusus Konteks Project BOM (Muncul saat Review dari Rincian Bahan per Project) -->
+          <div id="bomExtraFields" class="form-full" style="display:none; background:#f8fafc; padding:12px; border-radius:12px; border:1px solid #e2e8f0;">
+            <div class="form-grid">
+              <div>
+                <label class="field-label">Status Ketersediaan Sampel (Project Ini)</label>
+                <select id="bomReviewSampel" class="field-input">
+                  <option value="Ready">Ready</option>
+                  <option value="Menunggu Kedatangan">Menunggu Kedatangan</option>
+                  <option value="Order">Order</option>
+                </select>
+              </div>
+              <div>
+                <label class="field-label">Fungsi Bahan di Formula</label>
+                <input type="text" id="bomReviewFungsi" class="field-input" placeholder="Contoh: Zat Aktif / Pengawet / Basis">
+              </div>
+            </div>
+          </div>
+
+          <div>
+            <label class="field-label">Pustaka / Referensi</label>
+            <input type="text" id="bbPustaka" class="field-input" placeholder="USP-NF / BP / FI VI / Internal">
+          </div>
+          <div>
+            <label class="field-label">Keputusan Review Supervisor</label>
+            <select id="bbManualStatus" class="field-input">
+              <option value="">Otomatis (Berdasarkan Kelengkapan Dokumen)</option>
+              <option value="Comply Obat">Comply Obat (Approved)</option>
+              <option value="Comply Suplemen">Comply Suplemen (Approved)</option>
+              <option value="Not Comply">Not Comply (Hold / Revisi)</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label">No. SP Bahan Baku</label>
+            <input type="text" id="bbNoSP" class="field-input" placeholder="Nomor Spesifikasi">
+          </div>
+          <div>
+            <label class="field-label">No. MP Bahan Baku</label>
+            <input type="text" id="bbNoMP" class="field-input" placeholder="Nomor Metode Pemeriksaan">
+          </div>
+
+          <div>
+            <label class="field-label">Sertifikat / No. Halal</label>
+            <input type="text" id="bbNoHalal" class="field-input" placeholder="Nomor Sertifikat Halal">
+          </div>
+          <div>
+            <label class="field-label">Masa Berlaku Halal (Exp Date)</label>
+            <input type="date" id="bbHalalExp" class="field-input">
+          </div>
+
+          <div>
+            <label class="field-label">Status / Sertifikat GMP</label>
+            <input type="text" id="bbStatusGMP" class="field-input" placeholder="Certified / No. Sertifikat GMP">
+          </div>
+          <div>
+            <label class="field-label">Masa Berlaku GMP (Exp Date)</label>
+            <input type="date" id="bbGmpExp" class="field-input">
+          </div>
+
+          <div>
+            <label class="field-label">Dokumen DMF (Khusus API)</label>
+            <input type="text" id="bbDokDMF" class="field-input" placeholder="Tersedia / Nomor DMF">
+          </div>
+          <div>
+            <label class="field-label">Referensi VMA</label>
+            <input type="text" id="bbVmaRef" class="field-input" placeholder="Nomor VMA">
+          </div>
+        </div>
+
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:20px; border-top:1px solid #e2e8f0; padding-top:14px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalMasterBB')">Batal</button>
+          <button type="submit" class="btn btn-success" id="btnSaveBBReview">💾 Simpan Hasil Review</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 2: ADD PROJECT BARU -->
+  <div class="modal-bg" id="modalAddProject">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="margin:0;">➕ Tambah Project Baru</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('modalAddProject')">✕</button>
+      </div>
+      <form onsubmit="submitNewProject(event)">
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Kode Project *</label>
+            <input type="text" id="newProjKode" class="field-input" required placeholder="Contoh: PRJ-002">
+          </div>
+          <div>
+            <label class="field-label">Tim Postcom *</label>
+            <select id="newProjTim" class="field-input">
+              <option value="Postcom3">Postcom3</option>
+              <option value="Postcom4">Postcom4</option>
+            </select>
+          </div>
+          <div class="form-full">
+            <label class="field-label">Nama Produk / Project *</label>
+            <input type="text" id="newProjNama" class="field-input" required placeholder="Contoh: Erladerm G Krim">
+          </div>
+          <div>
+            <label class="field-label">Kategori Regulasi *</label>
+            <select id="newProjKategori" class="field-input">
+              <option value="OBAT">OBAT</option>
+              <option value="SUPLEMEN">SUPLEMEN</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Stage Development</label>
+            <select id="newProjStage" class="field-input">
+              <option value="Pre-Formulasi">Pre-Formulasi (10%)</option>
+              <option value="Scale Lab - Trial Lab">Scale Lab - Trial Lab (25%)</option>
+              <option value="Scale Lab - ACC 1">Scale Lab - ACC 1 (40%)</option>
+              <option value="Scale Lab - ACC 2">Scale Lab - ACC 2 (50%)</option>
+              <option value="Scale Lab - Stabilita Lab">Scale Lab - Stabilita Lab (60%)</option>
+              <option value="Pilot - Persiapan">Pilot - Persiapan (70%)</option>
+              <option value="Pilot - T1">Pilot - T1 (80%)</option>
+              <option value="Pilot - Stabilita">Pilot - Stabilita (90%)</option>
+              <option value="Registrasi">Registrasi (100%)</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">PIC Formulator *</label>
+            <input type="text" id="newProjPic" class="field-input" required placeholder="Nama PIC">
+          </div>
+          <div>
+            <label class="field-label">Target Tanggal Pilot</label>
+            <input type="date" id="newProjTarget" class="field-input">
+          </div>
+          <div class="form-full">
+            <label class="field-label">Issue / Kendala Awal</label>
+            <textarea id="newProjKendala" class="field-input" rows="2" placeholder="-"></textarea>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalAddProject')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 3: UPDATE PROGRES & KENDALA PROJECT -->
+  <div class="modal-bg" id="modalUpdateProject">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 style="margin:0;" id="updProjTitle">Update Progres Project</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('modalUpdateProject')">✕</button>
+      </div>
+      <form onsubmit="submitUpdateProject(event)">
+        <input type="hidden" id="updProjKode">
+        <div class="form-group">
+          <label class="field-label">Stage Development</label>
+          <select id="updProjStage" class="field-input">
+            <option value="Pre-Formulasi">Pre-Formulasi (10%)</option>
+            <option value="Scale Lab - Trial Lab">Scale Lab - Trial Lab (25%)</option>
+            <option value="Scale Lab - ACC 1">Scale Lab - ACC 1 (40%)</option>
+            <option value="Scale Lab - ACC 2">Scale Lab - ACC 2 (50%)</option>
+            <option value="Scale Lab - Stabilita Lab">Scale Lab - Stabilita Lab (60%)</option>
+            <option value="Pilot - Persiapan">Pilot - Persiapan (70%)</option>
+            <option value="Pilot - T1">Pilot - T1 (80%)</option>
+            <option value="Pilot - Stabilita">Pilot - Stabilita (90%)</option>
+            <option value="Registrasi">Registrasi (100%)</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Target Tanggal Pilot</label>
+          <input type="date" id="updProjTarget" class="field-input">
+        </div>
+        <div class="form-group">
+          <label class="field-label">Issue / Kendala Terkini</label>
+          <textarea id="updProjKendala" class="field-input" rows="3"></textarea>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:16px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalUpdateProject')">Batal</button>
+          <button type="submit" class="btn btn-success">Simpan Perubahan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 4: ADD BAHAN BAKU KE PROJECT (BOM) -->
+  <div class="modal-bg" id="modalAddBOM">
+    <div class="modal" style="max-width:560px;">
+      <div class="modal-header">
+        <h3 style="margin:0;">🧪 Tambah Bahan Baku ke Project</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('modalAddBOM')">✕</button>
+      </div>
+      <form onsubmit="submitAddBOM(event)">
+        <div class="form-group">
+          <label class="field-label">Pilih Project *</label>
+          <select id="bomSelectProject" class="field-input" required></select>
+        </div>
+        <div class="form-group">
+          <label class="field-label">Pilih Bahan Baku dari Katalog Master *</label>
+          <select id="bomSelectMasterBB" class="field-input" required></select>
+        </div>
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Fungsi dalam Formula</label>
+            <input type="text" id="bomFungsi" class="field-input" placeholder="API / Excipient / Basis">
+          </div>
+          <div>
+            <label class="field-label">Status Ketersediaan Sampel</label>
+            <select id="bomSampel" class="field-input">
+              <option value="Ready">Ready</option>
+              <option value="Menunggu Kedatangan">Menunggu Kedatangan</option>
+              <option value="Order">Order</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalAddBOM')">Batal</button>
+          <button type="submit" class="btn btn-primary">Tambahkan ke Project</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL 5: DOWNLOAD RANGKUMAN COMPLIANCE PER PROJECT -->
+  <div class="modal-bg" id="modalDownloadReport">
+    <div class="modal" style="max-width:780px;">
+      <div class="modal-header">
+        <h3 style="margin:0;" id="reportModalTitle">📄 Rangkuman Siklus &amp; Compliance Project</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('modalDownloadReport')">✕</button>
+      </div>
+      <div id="reportPreviewContainer" style="font-size:13px; line-height:1.5;">Memuat rangkuman...</div>
+      <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px; border-top:1px solid #e2e8f0; padding-top:14px;">
+        <button class="btn btn-success" onclick="downloadReportAsCSV()">📊 Download Excel (.CSV)</button>
+        <button class="btn btn-primary" onclick="printReportAsPDF()">🖨️ Cetak / Simpan PDF</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: ADMIN USER MODAL -->
+  <div class="modal-bg" id="modalUser">
+    <div class="modal" style="max-width:520px;">
+      <div class="modal-header">
+        <h3 style="margin:0;">⚙️ Form Pengguna Sistem</h3>
+        <button class="btn btn-sm btn-outline" onclick="closeModal('modalUser')">✕</button>
+      </div>
+      <form onsubmit="submitUser(event)">
+        <div class="form-grid">
+          <div>
+            <label class="field-label">Username *</label>
+            <input type="text" id="usrUsername" class="field-input" required>
+          </div>
+          <div>
+            <label class="field-label">Password</label>
+            <input type="text" id="usrPassword" class="field-input" placeholder="Isi untuk set/ubah">
+          </div>
+          <div class="form-full">
+            <label class="field-label">Nama Lengkap *</label>
+            <input type="text" id="usrNama" class="field-input" required>
+          </div>
+          <div>
+            <label class="field-label">Email</label>
+            <input type="email" id="usrEmail" class="field-input" placeholder="nama@erela.co.id">
+          </div>
+          <div>
+            <label class="field-label">Role / Jabatan</label>
+            <select id="usrRole" class="field-input">
+              <option value="SPV_BAHAN_BAKU">SPV_BAHAN_BAKU (Supervisor Bahan Baku)</option>
+              <option value="SPV_FORMULASI">SPV_FORMULASI (Supervisor Formulasi)</option>
+              <option value="STAF_SOURCING_HALAL">STAF_SOURCING_HALAL</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Tim Postcom</label>
+            <select id="usrTim" class="field-input">
+              <option value="ALL">ALL</option>
+              <option value="Postcom3">Postcom3</option>
+              <option value="Postcom4">Postcom4</option>
+            </select>
+          </div>
+          <div>
+            <label class="field-label">Status Akun</label>
+            <select id="usrStatus" class="field-input">
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div style="display:flex; justify-content:flex-end; gap:10px; margin-top:18px;">
+          <button type="button" class="btn btn-outline" onclick="closeModal('modalUser')">Batal</button>
+          <button type="submit" class="btn btn-primary">Simpan Pengguna</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Scripts: jQuery & DataTables -->
+  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+
+  <script>
+    let currentUser = null;
+    let appState = { projects: [], masterBB: [], bom: [], users: [] };
+    let currentReportData = null;
+    let dtInstances = {};
+
+    // =========================================================================
+    // LOGIN & ROLE PERMISSIONS
+    // =========================================================================
+    function togglePasswordVisibility() {
+      const inp = document.getElementById('loginPassword');
+      inp.type = inp.type === 'password' ? 'text' : 'password';
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const id = document.getElementById('loginIdentifier').value;
+      const pass = document.getElementById('loginPassword').value;
+      const btn = document.getElementById('btnLogin');
+      const errBox = document.getElementById('loginError');
+
+      errBox.style.display = 'none';
+      btn.disabled = true;
+      btn.textContent = 'Memverifikasi akun...';
+
+      google.script.run
+        .withSuccessHandler(user => {
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke Sistem →';
+          currentUser = user;
+          initSessionUI();
+        })
+        .withFailureHandler(err => {
+          btn.disabled = false;
+          btn.textContent = 'Masuk ke Sistem →';
+          errBox.textContent = err.message || 'Gagal login.';
+          errBox.style.display = 'block';
+        })
+        .loginUser(id, pass);
+    }
+
+    function initSessionUI() {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('appContainer').style.display = 'block';
+      document.getElementById('displayUserName').textContent = currentUser.nama;
+      document.getElementById('displayUserRole').textContent = currentUser.role;
+
+      // Hak akses tab & tombol
+      const isAdmin = currentUser.role === 'ADMIN';
+      const canEditProj = isAdmin || currentUser.role === 'SPV_FORMULASI';
+      const canReviewBB = canReviewSupervisor();
+
+      document.getElementById('btnTabUsers').style.display = isAdmin ? 'inline-block' : 'none';
+      document.getElementById('btnAddProject').style.display = canEditProj ? 'inline-flex' : 'none';
+      document.getElementById('btnAddMasterBB').style.display = canReviewBB ? 'inline-flex' : 'none';
+
+      loadAllData();
+    }
+
+    function canReviewSupervisor() {
+      if (!currentUser) return false;
+      return ['ADMIN', 'SPV_BAHAN_BAKU', 'SPV_FORMULASI', 'STAF_SOURCING_HALAL'].includes(currentUser.role);
+    }
+
+    function logout() {
+      currentUser = null;
+      document.getElementById('appContainer').style.display = 'none';
+      document.getElementById('loginView').style.display = 'flex';
+      document.getElementById('loginPassword').value = '';
+    }
+
+    function switchTab(tabId, btnEl) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btnEl.classList.add('active');
+    }
+
+    // =========================================================================
+    // LOAD DATA & RENDER TABLES (DATATABLES)
+    // =========================================================================
+    function loadAllData() {
+      google.script.run
+        .withSuccessHandler(data => {
+          appState.projects = data.projects || [];
+          appState.masterBB = data.masterBB || [];
+          appState.bom = data.bom || [];
+          updateKPIs();
+          populateDropdowns();
+          renderProjectsTable();
+          renderBOMTable();
+          renderMasterBBTable();
+        })
+        .getDashboardData(currentUser);
+
+      if (currentUser && currentUser.role === 'ADMIN') {
+        google.script.run.withSuccessHandler(users => {
+          appState.users = users || [];
+          renderUsersTable();
+        }).getAllUsers();
+      }
+    }
+
+    function updateKPIs() {
+      const totalProj = appState.projects.length;
+      const warnProj = appState.projects.filter(p => p.warning !== 'ON TRACK').length;
+      const complyCount = appState.bom.filter(b => b.statusComply === 'Comply').length;
+      const notComplyCount = appState.bom.filter(b => b.statusComply !== 'Comply').length;
+
+      document.getElementById('kpiTotalProj').textContent = totalProj;
+      document.getElementById('kpiWarnProj').textContent = warnProj;
+      document.getElementById('kpiBomComply').textContent = complyCount;
+      document.getElementById('kpiBomNotComply').textContent = notComplyCount;
+    }
+
+    function populateDropdowns() {
+      const filterBOM = document.getElementById('filterProjectBOM');
+      const curVal = filterBOM.value;
+      filterBOM.innerHTML = '<option value="">Semua Project</option>';
+      appState.projects.forEach(p => {
+        filterBOM.innerHTML += `<option value="${p.kode}">${p.kode} - ${p.nama}</option>`;
+      });
+      filterBOM.value = curVal;
+
+      const selProj = document.getElementById('bomSelectProject');
+      selProj.innerHTML = '';
+      appState.projects.forEach(p => {
+        selProj.innerHTML += `<option value="${p.kode}">${p.kode} - ${p.nama} (${p.kategori})</option>`;
+      });
+
+      const selBB = document.getElementById('bomSelectMasterBB');
+      selBB.innerHTML = '';
+      appState.masterBB.forEach(m => {
+        selBB.innerHTML += `<option value="${m.idMaster}">${m.kodeBB} - ${m.namaBB} | ${m.manufacture} [${m.statusComplyMaster}]</option>`;
+      });
+    }
+
+    function initDataTable(tableId) {
+      if ($.fn.DataTable.isDataTable('#' + tableId)) {
+        $('#' + tableId).DataTable().destroy();
+      }
+    }
+
+    function finalizeDataTable(tableId) {
+      dtInstances[tableId] = $('#' + tableId).DataTable({
+        pageLength: 10,
+        language: {
+          search: 'Cari:',
+          lengthMenu: 'Tampilkan _MENU_ data',
+          info: 'Menampilkan _START_ - _END_ dari _TOTAL_ data',
+          zeroRecords: 'Tidak ada data yang cocok',
+          paginate: { previous: 'Sebelumnya', next: 'Berikutnya' }
+        }
+      });
+    }
+
+    // 1. Render Tabel Projects
+    function renderProjectsTable() {
+      initDataTable('tblProjects');
+      const timFilter = document.getElementById('filterTimProj').value;
+      const tbody = document.getElementById('tbodyProjects');
+      tbody.innerHTML = '';
+
+      const canEdit = currentUser && (currentUser.role === 'ADMIN' || currentUser.role === 'SPV_FORMULASI');
+
+      appState.projects
+        .filter(p => !timFilter || p.tim === timFilter)
+        .forEach(p => {
+          let warnClass = 'bg-green';
+          if (p.warning.includes('WARNING')) warnClass = 'bg-yellow';
+          else if (p.warning.includes('CRITICAL')) warnClass = 'bg-red';
+          else if (p.warning.includes('OVERDUE')) warnClass = 'bg-purple';
+
+          const updBtn = canEdit
+            ? `<button class="btn btn-sm btn-warning" onclick="openUpdateProjectModal('${p.kode}')">✏️ Update Stage</button>`
+            : '';
+
+          tbody.innerHTML += `
+            <tr>
+              <td>
+                <strong>${p.kode}</strong> - ${p.nama}<br>
+                <small style="color:#64748b;">${p.tim} | <b>${p.kategori}</b> | PIC: ${p.pic}</small>
+              </td>
+              <td>
+                <strong>${p.stage}</strong> (${p.progress}%)
+                <div class="prog-wrap"><div class="prog-fill" style="width:${p.progress}%"></div></div>
+              </td>
+              <td>
+                Target: <b>${p.targetPilot || '-'}</b><br>
+                <span class="badge ${warnClass}">${p.warning}</span>
+              </td>
+              <td>
+                Total: <b>${p.totalBahan}</b><br>
+                <span class="badge bg-green">Comply: ${p.bahanComply}</span>
+                <span class="badge bg-red">Not: ${p.bahanNotComply}</span>
+              </td>
+              <td style="max-width:220px; white-space:pre-line;">${p.kendala || '-'}</td>
+              <td>
+                <div class="action-group">
+                  ${updBtn}
+                  <button class="btn btn-sm btn-primary" onclick="openDownloadReportModal('${p.kode}')">📥 Compliance</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+      finalizeDataTable('tblProjects');
+    }
+
+    // 2. Render Tabel Rincian Status Bahan Baku per Project (DENGAN TOMBOL REVIEW SUPERVISOR)
+    function renderBOMTable() {
+      initDataTable('tblBOM');
+      const projFilter = document.getElementById('filterProjectBOM').value;
+      const statusFilter = document.getElementById('filterStatusBOM').value;
+      const tbody = document.getElementById('tbodyBOM');
+      tbody.innerHTML = '';
+
+      const allowReview = canReviewSupervisor();
+
+      appState.bom
+        .filter(b => (!projFilter || b.kodeProject === projFilter) && (!statusFilter || b.statusComply === statusFilter))
+        .forEach(b => {
+          const jenisBadge = b.jenisBB === 'Baru' ? 'bg-yellow' : 'bg-blue';
+          const katBadge = b.kategoriBB === 'API' ? 'bg-purple' : 'bg-teal';
+          const complyBadge = b.statusComply === 'Comply' ? 'bg-green' : 'bg-red';
+
+          const reviewBtn = allowReview
+            ? `<button class="btn btn-sm btn-primary" onclick="openBOMSupervisorReview('${b.idBOM}')" title="Review Dokumen & Status Compliance Bahan Baku">🔍 Review</button>`
+            : '';
+
+          tbody.innerHTML += `
+            <tr>
+              <td>
+                <strong>${b.kodeProject}</strong><br>
+                <small style="color:#64748b;">${b.namaProject}</small>
+              </td>
+              <td>
+                <strong>${b.kodeBB}</strong> - ${b.namaBB}<br>
+                <small style="color:#64748b;">Fungsi: ${b.fungsi || '-'}</small>
+              </td>
+              <td>
+                <span class="badge ${jenisBadge}">${b.jenisBB}</span>
+                <span class="badge ${katBadge}">${b.kategoriBB}</span>
+              </td>
+              <td style="max-width:210px;">${b.manufacture}</td>
+              <td><strong>${b.statusSampel}</strong></td>
+              <td><span class="badge ${complyBadge}">${b.statusComply}</span></td>
+              <td style="max-width:210px;">${b.keterangan || '-'}</td>
+              <td>
+                <div class="action-group">
+                  ${reviewBtn}
+                  <button class="btn btn-sm btn-danger" onclick="confirmDeleteBOM('${b.idBOM}', '${b.kodeBB}')">Hapus</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        });
+      finalizeDataTable('tblBOM');
+    }
+
+    // 3. Render Tabel Master Bahan Baku
+    function renderMasterBBTable() {
+      initDataTable('tblMasterBB');
+      const jenisFilter = document.getElementById('filterJenisMaster').value;
+      const katFilter = document.getElementById('filterKategoriMaster').value;
+      const tbody = document.getElementById('tbodyMasterBB');
+      tbody.innerHTML = '';
+
+      const allowReview = canReviewSupervisor();
+
+      appState.masterBB
+        .filter(m => (!jenisFilter || m.jenisBB === jenisFilter) && (!katFilter || m.kategoriBB === katFilter))
+        .forEach(m => {
+          const jenisBadge = m.jenisBB === 'Baru' ? 'bg-yellow' : 'bg-blue';
+          const katBadge = m.kategoriBB === 'API' ? 'bg-purple' : 'bg-teal';
+          const stBadge = m.statusComplyMaster.includes('Comply') && !m.statusComplyMaster.includes('Not') ? 'bg-green' : 'bg-red';
+
+          const reviewBtn = allowReview
+            ? `<button class="btn btn-sm btn-primary" onclick="openMasterBBModal('${encodeURIComponent(m.idMaster)}')">🔍 Review</button>`
+            : '<span style="color:#94a3b8;font-size:12px;">Read-Only</span>';
+
+          tbody.innerHTML += `
+            <tr>
+              <td><strong>${m.kodeBB}</strong><br>${m.namaBB}</td>
+              <td>
+                <span class="badge ${jenisBadge}">${m.jenisBB}</span>
+                <span class="badge ${katBadge}">${m.kategoriBB}</span>
+              </td>
+              <td style="max-width:200px;">${m.manufacture}</td>
+              <td><small>SP: ${m.noSP || '-'}<br>MP: ${m.noMP || '-'}</small></td>
+              <td><small>${m.noHalal || '-'}<br>Exp: <b>${m.halalExp || '-'}</b></small></td>
+              <td><small>${m.statusGMP || '-'}<br>Exp: <b>${m.gmpExp || '-'}</b></small></td>
+              <td><small>DMF: ${m.dokDMF || '-'}<br>VMA: ${m.vmaRef || '-'}</small></td>
+              <td><span class="badge ${stBadge}">${m.statusComplyMaster}</span></td>
+              <td>${reviewBtn}</td>
+            </tr>
+          `;
+        });
+      finalizeDataTable('tblMasterBB');
+    }
+
+    // 4. Render Tabel Users
+    function renderUsersTable() {
+      initDataTable('tblUsers');
+      const tbody = document.getElementById('tbodyUsers');
+      tbody.innerHTML = '';
+      appState.users.forEach(u => {
+        const stBadge = u.status === 'Aktif' ? 'bg-green' : 'bg-red';
+        tbody.innerHTML += `
+          <tr>
+            <td><strong>${u.username}</strong></td>
+            <td>${u.nama}</td>
+            <td>${u.email || '-'}</td>
+            <td><span class="badge bg-blue">${u.role}</span></td>
+            <td>${u.tim}</td>
+            <td><span class="badge ${stBadge}">${u.status}</span></td>
+            <td><button class="btn btn-sm btn-outline" onclick="openUserModal('${u.username}')">Edit</button></td>
+          </tr>
+        `;
+      });
+      finalizeDataTable('tblUsers');
+    }
+
+    // =========================================================================
+    // LOGIKA MODAL REVIEW SUPERVISOR (TERINTEGRASI BOM & MASTER)
+    // =========================================================================
+    function openBOMSupervisorReview(idBOM) {
+      const item = appState.bom.find(x => x.idBOM === idBOM);
+      if (!item) return;
+
+      document.getElementById('bbMode').value = 'BOM_REVIEW';
+      document.getElementById('bbIdBOM').value = item.idBOM;
+      document.getElementById('bbKodeProjectCtx').value = item.kodeProject;
+      document.getElementById('bbOriginalIdMaster').value = item.idMaster;
+
+      document.getElementById('modalMasterBBTitle').textContent = '🔍 Review Supervisor: Compliance Bahan Baku Project';
+      document.getElementById('bomReviewBanner').style.display = 'block';
+      document.getElementById('ctxProjectLabel').textContent = `${item.kodeProject} - ${item.namaProject} (Kategori: ${item.kategoriProject} | Target Pilot: ${item.targetPilotProject || '-'})`;
+      document.getElementById('bomExtraFields').style.display = 'block';
+
+      document.getElementById('bbKode').value = item.kodeBB;
+      document.getElementById('bbKode').readOnly = true;
+      document.getElementById('bbNama').value = item.namaBB;
+      document.getElementById('bbJenis').value = item.jenisBB || 'Existing';
+      document.getElementById('bbKategori').value = item.kategoriBB || 'Excipient';
+      document.getElementById('bbManufacture').value = item.manufacture;
+
+      document.getElementById('bomReviewSampel').value = item.statusSampel || 'Ready';
+      document.getElementById('bomReviewFungsi').value = item.fungsi || '';
+
+      document.getElementById('bbPustaka').value = item.pustaka || '';
+      document.getElementById('bbNoSP').value = item.noSP || '';
+      document.getElementById('bbNoMP').value = item.noMP || '';
+      document.getElementById('bbNoHalal').value = item.noHalal || '';
+      document.getElementById('bbHalalExp').value = item.halalExp || '';
+      document.getElementById('bbStatusGMP').value = item.statusGMP || '';
+      document.getElementById('bbGmpExp').value = item.gmpExp || '';
+      document.getElementById('bbDokDMF').value = item.dokDMF || '';
+      document.getElementById('bbVmaRef').value = item.vmaRef || '';
+      document.getElementById('bbManualStatus').value = '';
+
+      document.getElementById('modalMasterBB').style.display = 'flex';
+    }
+
+    function openMasterBBModal(encodedIdMaster) {
+      document.getElementById('bbMode').value = 'MASTER';
+      document.getElementById('bbIdBOM').value = '';
+      document.getElementById('bbKodeProjectCtx').value = '';
+      document.getElementById('bomReviewBanner').style.display = 'none';
+      document.getElementById('bomExtraFields').style.display = 'none';
+
+      if (!encodedIdMaster) {
+        document.getElementById('modalMasterBBTitle').textContent = '➕ Tambah Bahan Baku Baru ke Master';
+        document.getElementById('bbOriginalIdMaster').value = '';
+        document.getElementById('bbKode').value = '';
+        document.getElementById('bbKode').readOnly = false;
+        document.getElementById('bbNama').value = '';
+        document.getElementById('bbJenis').value = 'Baru';
+        document.getElementById('bbKategori').value = 'Excipient';
+        document.getElementById('bbManufacture').value = '';
+        document.getElementById('bbPustaka').value = '';
+        document.getElementById('bbNoSP').value = '';
+        document.getElementById('bbNoMP').value = '';
+        document.getElementById('bbNoHalal').value = '';
+        document.getElementById('bbHalalExp').value = '';
+        document.getElementById('bbStatusGMP').value = '';
+        document.getElementById('bbGmpExp').value = '';
+        document.getElementById('bbDokDMF').value = '';
+        document.getElementById('bbVmaRef').value = '';
+        document.getElementById('bbManualStatus').value = '';
+      } else {
+        const idMaster = decodeURIComponent(encodedIdMaster);
+        const m = appState.masterBB.find(x => x.idMaster === idMaster);
+        if (!m) return;
+        document.getElementById('modalMasterBBTitle').textContent = '🔍 Review & Edit Master Bahan Baku';
+        document.getElementById('bbOriginalIdMaster').value = m.idMaster;
+        document.getElementById('bbKode').value = m.kodeBB;
+        document.getElementById('bbKode').readOnly = true;
+        document.getElementById('bbNama').value = m.namaBB;
+        document.getElementById('bbJenis').value = m.jenisBB || 'Existing';
+        document.getElementById('bbKategori').value = m.kategoriBB || 'Excipient';
+        document.getElementById('bbManufacture').value = m.manufacture;
+        document.getElementById('bbPustaka').value = m.pustaka || '';
+        document.getElementById('bbNoSP').value = m.noSP || '';
+        document.getElementById('bbNoMP').value = m.noMP || '';
+        document.getElementById('bbNoHalal').value = m.noHalal || '';
+        document.getElementById('bbHalalExp').value = m.halalExp || '';
+        document.getElementById('bbStatusGMP').value = m.statusGMP || '';
+        document.getElementById('bbGmpExp').value = m.gmpExp || '';
+        document.getElementById('bbDokDMF').value = m.dokDMF || '';
+        document.getElementById('bbVmaRef').value = m.vmaRef || '';
+        document.getElementById('bbManualStatus').value = '';
+      }
+      document.getElementById('modalMasterBB').style.display = 'flex';
+    }
+
+    function submitMasterOrBOMReview(e) {
+      e.preventDefault();
+      const mode = document.getElementById('bbMode').value;
+      const btn = document.getElementById('btnSaveBBReview');
+      btn.disabled = true;
+      btn.textContent = 'Menyimpan review...';
+
+      const payload = {
+        originalIdMaster: document.getElementById('bbOriginalIdMaster').value,
+        idBOM: document.getElementById('bbIdBOM').value,
+        kodeProject: document.getElementById('bbKodeProjectCtx').value,
+        kodeBB: document.getElementById('bbKode').value,
+        namaBB: document.getElementById('bbNama').value,
+        jenisBB: document.getElementById('bbJenis').value,
+        kategoriBB: document.getElementById('bbKategori').value,
+        manufacture: document.getElementById('bbManufacture').value,
+        statusSampel: document.getElementById('bomReviewSampel').value,
+        fungsi: document.getElementById('bomReviewFungsi').value,
+        pustaka: document.getElementById('bbPustaka').value,
+        noSP: document.getElementById('bbNoSP').value,
+        noMP: document.getElementById('bbNoMP').value,
+        noHalal: document.getElementById('bbNoHalal').value,
+        halalExp: document.getElementById('bbHalalExp').value,
+        statusGMP: document.getElementById('bbStatusGMP').value,
+        gmpExp: document.getElementById('bbGmpExp').value,
+        dokDMF: document.getElementById('bbDokDMF').value,
+        vmaRef: document.getElementById('bbVmaRef').value,
+        manualStatusComply: document.getElementById('bbManualStatus').value
+      };
+
+      const onSuccess = () => {
+        btn.disabled = false;
+        btn.textContent = '💾 Simpan Hasil Review';
+        closeModal('modalMasterBB');
+        loadAllData();
+      };
+      const onError = err => {
+        btn.disabled = false;
+        btn.textContent = '💾 Simpan Hasil Review';
+        alert('Gagal menyimpan: ' + err.message);
+      };
+
+      if (mode === 'BOM_REVIEW') {
+        google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onError)
+          .reviewBOMAndMasterItem(payload, currentUser.username);
+      } else {
+        google.script.run.withSuccessHandler(onSuccess).withFailureHandler(onError)
+          .saveMasterBahanBaku(payload, currentUser.username);
+      }
+    }
+
+    // =========================================================================
+    // MODAL LAINNYA (PROJECT, BOM, REPORT, USER)
+    // =========================================================================
+    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+    function openAddProjectModal() { document.getElementById('modalAddProject').style.display = 'flex'; }
+
+    function submitNewProject(e) {
+      e.preventDefault();
+      const p = {
+        kode: document.getElementById('newProjKode').value,
+        tim: document.getElementById('newProjTim').value,
+        nama: document.getElementById('newProjNama').value,
+        kategori: document.getElementById('newProjKategori').value,
+        stage: document.getElementById('newProjStage').value,
+        pic: document.getElementById('newProjPic').value,
+        targetPilot: document.getElementById('newProjTarget').value,
+        kendala: document.getElementById('newProjKendala').value
+      };
+      google.script.run.withSuccessHandler(() => {
+        closeModal('modalAddProject');
+        loadAllData();
+      }).withFailureHandler(err => alert(err.message)).addNewProject(p, currentUser.username);
+    }
+
+    function openUpdateProjectModal(kode) {
+      const p = appState.projects.find(x => x.kode === kode);
+      if (!p) return;
+      document.getElementById('updProjTitle').textContent = `Update: ${p.kode} - ${p.nama}`;
+      document.getElementById('updProjKode').value = p.kode;
+      document.getElementById('updProjStage').value = p.stage;
+      document.getElementById('updProjTarget').value = p.targetPilot;
+      document.getElementById('updProjKendala').value = p.kendala;
+      document.getElementById('modalUpdateProject').style.display = 'flex';
+    }
+
+    function submitUpdateProject(e) {
+      e.preventDefault();
+      google.script.run.withSuccessHandler(() => {
+        closeModal('modalUpdateProject');
+        loadAllData();
+      }).updateProjectProgress(
+        document.getElementById('updProjKode').value,
+        document.getElementById('updProjStage').value,
+        document.getElementById('updProjTarget').value,
+        document.getElementById('updProjKendala').value,
+        currentUser.username
+      );
+    }
+
+    function openAddBOMModal() {
+      const filterVal = document.getElementById('filterProjectBOM').value;
+      if (filterVal) document.getElementById('bomSelectProject').value = filterVal;
+      document.getElementById('modalAddBOM').style.display = 'flex';
+    }
+
+    function submitAddBOM(e) {
+      e.preventDefault();
+      const kodeProj = document.getElementById('bomSelectProject').value;
+      const p = appState.projects.find(x => x.kode === kodeProj);
+      google.script.run.withSuccessHandler(() => {
+        closeModal('modalAddBOM');
+        loadAllData();
+      }).addBahanToProject({
+        kodeProject: kodeProj,
+        namaProject: p ? p.nama : '',
+        idMaster: document.getElementById('bomSelectMasterBB').value,
+        fungsi: document.getElementById('bomFungsi').value,
+        statusSampel: document.getElementById('bomSampel').value
+      }, currentUser.username);
+    }
+
+    function confirmDeleteBOM(idBOM, kodeBB) {
+      if (!confirm(`Hapus bahan baku ${kodeBB} dari project ini?`)) return;
+      google.script.run.withSuccessHandler(() => loadAllData()).deleteBOMItem(idBOM, currentUser.username);
+    }
+
+    // Download Rangkuman Compliance
+    function openDownloadReportModal(kodeProject) {
+      document.getElementById('reportPreviewContainer').innerHTML = 'Menyusun rangkuman siklus project...';
+      document.getElementById('modalDownloadReport').style.display = 'flex';
+      google.script.run.withSuccessHandler(res => {
+        currentReportData = res;
+        const p = res.project;
+        let rowsHtml = res.materials.map((m, idx) => `
+          <tr>
+            <td style="border:1px solid #cbd5e1;padding:6px;">${idx + 1}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px;"><b>${m.kodeBB}</b> - ${m.namaBB}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px;">${m.jenis} / ${m.kategoriBB}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px;">${m.manufacture}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px;">${m.statusSampel}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px;font-weight:bold;color:${m.statusComply === 'Comply' ? '#166534' : '#991b1b'};">${m.statusComply}</td>
+            <td style="border:1px solid #cbd5e1;padding:6px;">${m.keterangan}</td>
+          </tr>
+        `).join('');
+
+        document.getElementById('reportPreviewContainer').innerHTML = `
+          <div id="printableReportArea">
+            <div style="background:#f8fafc;border:1px solid #e2e8f0;padding:12px;border-radius:10px;margin-bottom:12px;">
+              <strong>${p.kode} - ${p.nama}</strong> (${p.tim} | ${p.kategori})<br>
+              Stage: <b>${p.stage} (${p.progress}%)</b> | Target Pilot: <b>${p.targetPilot}</b> (${p.warning})<br>
+              Status Bahan: <b>${p.bahanComply} / ${p.totalBahan} Comply</b> | PIC: ${p.pic}
+            </div>
+            <table style="width:100%;border-collapse:collapse;font-size:12px;">
+              <thead>
+                <tr style="background:#1e3a5f;color:#fff;">
+                  <th style="border:1px solid #cbd5e1;padding:6px;">No</th>
+                  <th style="border:1px solid #cbd5e1;padding:6px;">Bahan Baku</th>
+                  <th style="border:1px solid #cbd5e1;padding:6px;">Klasifikasi</th>
+                  <th style="border:1px solid #cbd5e1;padding:6px;">Manufacture</th>
+                  <th style="border:1px solid #cbd5e1;padding:6px;">Sampel</th>
+                  <th style="border:1px solid #cbd5e1;padding:6px;">Compliance</th>
+                  <th style="border:1px solid #cbd5e1;padding:6px;">Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>${rowsHtml}</tbody>
+            </table>
+          </div>
+        `;
+      }).getProjectCycleReportData(kodeProject);
+    }
+
+    function downloadReportAsCSV() {
+      if (!currentReportData) return;
+      const p = currentReportData.project;
+      const lines = [
+        ['RANGKUMAN COMPLIANCE PROJECT', p.kode, p.nama],
+        ['Tim', p.tim, 'Kategori', p.kategori, 'Stage', p.stage + ' (' + p.progress + '%)'],
+        [],
+        ['No', 'Kode BB', 'Nama Bahan Baku', 'Status', 'Jenis', 'Manufacture', 'No SP', 'No MP', 'Halal', 'GMP', 'Sampel', 'Compliance', 'Keterangan']
+      ];
+      currentReportData.materials.forEach((m, i) => {
+        lines.push([i + 1, m.kodeBB, m.namaBB, m.jenis, m.kategoriBB, m.manufacture, m.noSP, m.noMP, m.halalInfo, m.gmpInfo, m.statusSampel, m.statusComply, m.keterangan]);
+      });
+      const csv = lines.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Compliance_${p.kode}_${p.nama.replace(/\s+/g, '_')}.csv`;
+      a.click();
+    }
+
+    function printReportAsPDF() {
+      const content = document.getElementById('printableReportArea').innerHTML;
+      const w = window.open('', '_blank');
+      w.document.write(`<html><head><title>Laporan Compliance</title></head><body style="font-family:sans-serif;padding:20px;">${content}</body></html>`);
+      w.document.close();
+      w.print();
+    }
+
+    // Admin Users
+    function openUserModal(username) {
+      if (!username) {
+        document.getElementById('usrUsername').value = '';
+        document.getElementById('usrUsername').readOnly = false;
+        document.getElementById('usrPassword').value = '';
+        document.getElementById('usrNama').value = '';
+        document.getElementById('usrEmail').value = '';
+        document.getElementById('usrRole').value = 'SPV_BAHAN_BAKU';
+        document.getElementById('usrTim').value = 'ALL';
+        document.getElementById('usrStatus').value = 'Aktif';
+      } else {
+        const u = appState.users.find(x => x.username === username);
+        if (!u) return;
+        document.getElementById('usrUsername').value = u.username;
+        document.getElementById('usrUsername').readOnly = true;
+        document.getElementById('usrPassword').value = '';
+        document.getElementById('usrNama').value = u.nama;
+        document.getElementById('usrEmail').value = u.email;
+        document.getElementById('usrRole').value = u.role;
+        document.getElementById('usrTim').value = u.tim;
+        document.getElementById('usrStatus').value = u.status;
+      }
+      document.getElementById('modalUser').style.display = 'flex';
+    }
+
+    function submitUser(e) {
+      e.preventDefault();
+      google.script.run.withSuccessHandler(() => {
+        closeModal('modalUser');
+        loadAllData();
+      }).saveUser({
+        username: document.getElementById('usrUsername').value,
+        password: document.getElementById('usrPassword').value,
+        nama: document.getElementById('usrNama').value,
+        email: document.getElementById('usrEmail').value,
+        role: document.getElementById('usrRole').value,
+        tim: document.getElementById('usrTim').value,
+        status: document.getElementById('usrStatus').value
+      }, currentUser.username);
+    }
+  </script>
+</body>
+</html>
