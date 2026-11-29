@@ -1295,7 +1295,6 @@
 
   <script>
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxIqdRsZy5teYPmY40YraIIFBWaBfg_xaedP-8M4qtvokwNaNyqXxbm2x4WCwvMn_eN/exec';
-   
 
     let currentUser = null;
     let appState = { projects: [], masterBB: [], bom: [], users: [] };
@@ -1306,6 +1305,7 @@
     async function callGasApi(action, payload = {}) {
       const response = await fetch(GAS_API_URL, {
         method: 'POST',
+        redirect: 'follow',
         headers: {
           'Content-Type': 'text/plain;charset=utf-8'
         },
@@ -1317,7 +1317,7 @@
       try {
         res = JSON.parse(text);
       } catch (e) {
-        throw new Error('Respon server tidak valid. Pastikan Web App Apps Script sudah di-deploy sebagai "Anyone".');
+        throw new Error('Respon server bukan JSON. Pastikan Code.gs sudah memiliki doPost(e) dan di-deploy sebagai "New version" dengan akses "Anyone".');
       }
 
       if (res && res.error) {
@@ -1336,7 +1336,7 @@
 
     async function handleLogin(e) {
       e.preventDefault();
-      const id = document.getElementById('loginIdentifier').value;
+      const id = document.getElementById('loginIdentifier').value.trim();
       const pass = document.getElementById('loginPassword').value;
       const btn = document.getElementById('btnLogin');
       const errBox = document.getElementById('loginError');
@@ -1365,7 +1365,6 @@
       document.getElementById('displayUserName').textContent = currentUser.nama;
       document.getElementById('displayUserRole').textContent = currentUser.role;
 
-      // Hak akses tab & tombol
       const isAdmin = currentUser.role === 'ADMIN';
       const canEditProj = isAdmin || currentUser.role === 'SPV_FORMULASI';
       const canReviewBB = canReviewSupervisor();
@@ -1531,7 +1530,7 @@
       finalizeDataTable('tblProjects');
     }
 
-    // 2. Render Tabel Rincian Status Bahan Baku per Project (DENGAN TOMBOL REVIEW SUPERVISOR)
+    // 2. Render Tabel Rincian Status Bahan Baku per Project
     function renderBOMTable() {
       initDataTable('tblBOM');
       const projFilter = document.getElementById('filterProjectBOM').value;
@@ -1936,8 +1935,7 @@
       currentReportData.materials.forEach((m, i) => {
         lines.push([i + 1, m.kodeBB, m.namaBB, m.jenis, m.kategoriBB, m.manufacture, m.noSP, m.noMP, m.halalInfo, m.gmpInfo, m.statusSampel, m.statusComply, m.keterangan]);
       });
-      const csv = lines.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('
-');
+      const csv = lines.map(r => r.map(v => '"' + String(v || '').replace(/"/g, '""') + '"').join(',')).join('\n');
       const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a');
