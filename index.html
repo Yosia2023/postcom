@@ -51,8 +51,16 @@
       #loginScreen {
         min-height: 100vh;
         background:
-          radial-gradient(circle at 15% 15%, rgba(22, 163, 74, 0.25), transparent 45%),
-          radial-gradient(circle at 85% 85%, rgba(16, 185, 129, 0.2), transparent 50%),
+          radial-gradient(
+            circle at 15% 15%,
+            rgba(22, 163, 74, 0.25),
+            transparent 45%
+          ),
+          radial-gradient(
+            circle at 85% 85%,
+            rgba(16, 185, 129, 0.2),
+            transparent 50%
+          ),
           linear-gradient(135deg, #0b291b 0%, #123c28 55%, #092115 100%);
         display: flex;
         align-items: center;
@@ -154,7 +162,12 @@
         border-radius: 999px;
         border: none;
         cursor: pointer;
-        background: linear-gradient(135deg, #16a34a 0%, #15803d 55%, #0f3926 100%);
+        background: linear-gradient(
+          135deg,
+          #16a34a 0%,
+          #15803d 55%,
+          #0f3926 100%
+        );
         color: #ffffff;
         font-size: 15px;
         font-weight: 700;
@@ -186,7 +199,12 @@
 
       /* RIGHT PANEL: PHARMACEUTICAL R&D ILLUSTRATION */
       .login-right {
-        background: linear-gradient(155deg, #0d3321 0%, #14532d 50%, #059669 100%);
+        background: linear-gradient(
+          155deg,
+          #0d3321 0%,
+          #14532d 50%,
+          #059669 100%
+        );
         position: relative;
         display: flex;
         flex-direction: column;
@@ -245,7 +263,12 @@
         display: none;
       }
       .topbar {
-        background: linear-gradient(90deg, #0b291b 0%, #14452f 60%, #166534 100%);
+        background: linear-gradient(
+          90deg,
+          #0b291b 0%,
+          #14452f 60%,
+          #166534 100%
+        );
         color: #ffffff;
         padding: 12px 28px;
         display: flex;
@@ -319,6 +342,22 @@
         max-width: 1400px;
         margin: 22px auto;
         padding: 0 24px;
+      }
+
+      /* LOADING OVERLAY */
+      #loadingToast {
+        display: none;
+        position: fixed;
+        bottom: 20px;
+        right: 20px;
+        background: #0f3926;
+        color: #ffffff;
+        padding: 10px 18px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.25);
+        z-index: 2000;
       }
 
       /* KPI CARDS */
@@ -580,26 +619,10 @@
         font-size: 12px;
         font-weight: 700;
       }
-
-      /* LOADING OVERLAY */
-      #loadingToast {
-        display: none;
-        position: fixed;
-        bottom: 20px;
-        right: 20px;
-        background: #0f3926;
-        color: #fff;
-        padding: 10px 18px;
-        border-radius: 999px;
-        font-size: 12.5px;
-        font-weight: 600;
-        box-shadow: 0 8px 20px rgba(0,0,0,0.25);
-        z-index: 2000;
-      }
     </style>
   </head>
   <body>
-    <div id="loadingToast">⏳ Menyinkronkan data dengan Google Sheets...</div>
+    <div id="loadingToast">⏳ Menyinkronkan data dengan server...</div>
 
     <!-- ==================== 1. HALAMAN LOGIN (PT ERELA) ==================== -->
     <div id="loginScreen">
@@ -607,13 +630,48 @@
         <div class="login-left">
           <div class="erela-brand-header">
             <div class="erela-logo-badge">
-              <!-- Logo Resmi PT Erela (Vector Clean Transparent) -->
-              <svg width="118" height="38" viewBox="0 0 180 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <rect x="2" y="6" width="44" height="44" rx="12" fill="#15803d"/>
-                <path d="M14 28C14 21.3726 19.3726 16 26 16H34V22H26C22.6863 22 20 24.6863 20 28C20 31.3137 22.6863 34 26 34H34V40H26C19.3726 40 14 34.6274 14 28Z" fill="#ffffff"/>
-                <circle cx="31" cy="28" r="4" fill="#4ade80"/>
-                <text x="54" y="33" fill="#0f3926" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="27" letter-spacing="-0.8">erEla</text>
-                <text x="55" y="46" fill="#16a34a" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="600" font-size="9.5" letter-spacing="0.2">Anda Sehat Bersamanya</text>
+              <svg
+                width="118"
+                height="38"
+                viewBox="0 0 180 56"
+                fill="none"
+                xmlns="http://www.w3.org/2000/svg"
+              >
+                <rect
+                  x="2"
+                  y="6"
+                  width="44"
+                  height="44"
+                  rx="12"
+                  fill="#15803d"
+                />
+                <path
+                  d="M14 28C14 21.3726 19.3726 16 26 16H34V22H26C22.6863 22 20 24.6863 20 28C20 31.3137 22.6863 34 26 34H34V40H26C19.3726 40 14 34.6274 14 28Z"
+                  fill="#ffffff"
+                />
+                <circle cx="31" cy="28" r="4" fill="#4ade80" />
+                <text
+                  x="54"
+                  y="33"
+                  fill="#0f3926"
+                  font-family="Plus Jakarta Sans, Arial, sans-serif"
+                  font-weight="800"
+                  font-size="27"
+                  letter-spacing="-0.8"
+                >
+                  erEla
+                </text>
+                <text
+                  x="55"
+                  y="46"
+                  fill="#16a34a"
+                  font-family="Plus Jakarta Sans, Arial, sans-serif"
+                  font-weight="600"
+                  font-size="9.5"
+                  letter-spacing="0.2"
+                >
+                  Anda Sehat Bersamanya
+                </text>
               </svg>
             </div>
             <span class="dept-tag">R&D Postcom</span>
@@ -621,7 +679,8 @@
 
           <h2>Selamat Datang</h2>
           <p>
-            Masuk ke Sistem Monitoring Project &amp; Compliance Bahan Baku R&amp;D menggunakan Username atau Email Anda.
+            Masuk ke Sistem Monitoring Project &amp; Compliance Bahan Baku
+            R&amp;D menggunakan Username atau Email Anda.
           </p>
 
           <div class="pill-group">
@@ -643,7 +702,10 @@
               placeholder="••••••••"
               onkeydown="if (event.key === 'Enter') handleLogin();"
             />
-            <span class="toggle-pass" onclick="togglePasswordVisibility()" title="Lihat/Sembunyikan Password"
+            <span
+              class="toggle-pass"
+              onclick="togglePasswordVisibility()"
+              title="Lihat/Sembunyikan Password"
               >👁️</span
             >
           </div>
@@ -678,7 +740,6 @@
         </div>
 
         <div class="login-right">
-          <!-- Ilustrasi Vektor Lab Farmasi, Erlenmeyer, Molekul & Kapsul -->
           <svg
             class="pharma-bg-svg"
             viewBox="0 0 420 520"
@@ -686,21 +747,33 @@
             xmlns="http://www.w3.org/2000/svg"
             preserveAspectRatio="xMidYMid slice"
           >
-            <circle cx="340" cy="95" r="95" fill="#34d399" fill-opacity="0.14" />
-            <circle cx="80" cy="410" r="120" fill="#10b981" fill-opacity="0.15" />
-
-            <!-- Struktur Molekul Hexagonal -->
+            <circle
+              cx="340"
+              cy="95"
+              r="95"
+              fill="#34d399"
+              fill-opacity="0.14"
+            />
+            <circle
+              cx="80"
+              cy="410"
+              r="120"
+              fill="#10b981"
+              fill-opacity="0.15"
+            />
             <g stroke="#a7f3d0" stroke-opacity="0.32" stroke-width="2">
-              <polygon points="275,115 305,132 305,167 275,184 245,167 245,132" />
-              <polygon points="305,167 335,184 335,219 305,236 275,219 275,184" />
+              <polygon
+                points="275,115 305,132 305,167 275,184 245,167 245,132"
+              />
+              <polygon
+                points="305,167 335,184 335,219 305,236 275,219 275,184"
+              />
               <line x1="245" y1="132" x2="220" y2="118" />
               <line x1="335" y1="184" x2="362" y2="168" />
               <circle cx="275" cy="115" r="4" fill="#6ee7b7" />
               <circle cx="335" cy="219" r="4" fill="#6ee7b7" />
               <circle cx="220" cy="118" r="4" fill="#6ee7b7" />
             </g>
-
-            <!-- Labu Erlenmeyer -->
             <g transform="translate(115, 135)">
               <path
                 d="M62 15 H98 M70 15 V58 L32 138 C27 148 34 160 46 160 H114 C126 160 133 148 128 138 L90 58 V15"
@@ -715,15 +788,36 @@
                 fill="#34d399"
                 fill-opacity="0.45"
               />
-              <circle cx="72" cy="134" r="4.5" fill="#d1fae5" fill-opacity="0.8" />
-              <circle cx="88" cy="124" r="3.5" fill="#d1fae5" fill-opacity="0.75" />
+              <circle
+                cx="72"
+                cy="134"
+                r="4.5"
+                fill="#d1fae5"
+                fill-opacity="0.8"
+              />
+              <circle
+                cx="88"
+                cy="124"
+                r="3.5"
+                fill="#d1fae5"
+                fill-opacity="0.75"
+              />
               <circle cx="80" cy="96" r="3" fill="#a7f3d0" fill-opacity="0.7" />
             </g>
-
-            <!-- Kapsul Farmasi -->
             <g transform="translate(260, 265) rotate(-28)">
-              <rect x="0" y="0" width="76" height="32" rx="16" fill="#ecfdf5" fill-opacity="0.9" />
-              <path d="M38 0 H60 C68.8 0 76 7.2 76 16 C76 24.8 68.8 32 60 32 H38 V0 Z" fill="#10b981" />
+              <rect
+                x="0"
+                y="0"
+                width="76"
+                height="32"
+                rx="16"
+                fill="#ecfdf5"
+                fill-opacity="0.9"
+              />
+              <path
+                d="M38 0 H60 C68.8 0 76 7.2 76 16 C76 24.8 68.8 32 60 32 H38 V0 Z"
+                fill="#10b981"
+              />
             </g>
           </svg>
 
@@ -733,11 +827,21 @@
           </div>
 
           <div class="scenery-caption">
-            <strong style="font-size: 15.5px; display: block; margin-bottom: 6px"
+            <strong
+              style="font-size: 15.5px; display: block; margin-bottom: 6px"
               >R&amp;D Project &amp; Compliance Tracking</strong
             >
-            <p style="margin: 0; font-size: 12.5px; line-height: 1.55; color: #d1fae5">
-              Monitoring progres pengembangan formula, status bahan baku (Existing/Baru &amp; API/Excipient), serta masa berlaku sertifikat Halal &amp; GMP secara terpusat.
+            <p
+              style="
+                margin: 0;
+                font-size: 12.5px;
+                line-height: 1.55;
+                color: #d1fae5;
+              "
+            >
+              Monitoring progres pengembangan formula, status bahan baku
+              (Existing/Baru &amp; API/Excipient), serta masa berlaku sertifikat
+              Halal &amp; GMP secara terpusat.
             </p>
           </div>
         </div>
@@ -749,17 +853,47 @@
       <div class="topbar">
         <div class="topbar-brand">
           <div class="topbar-logo-box">
-            <svg width="86" height="28" viewBox="0 0 180 56" fill="none" xmlns="http://www.w3.org/2000/svg">
-              <rect x="2" y="6" width="44" height="44" rx="12" fill="#15803d"/>
-              <path d="M14 28C14 21.3726 19.3726 16 26 16H34V22H26C22.6863 22 20 24.6863 20 28C20 31.3137 22.6863 34 26 34H34V40H26C19.3726 40 14 34.6274 14 28Z" fill="#ffffff"/>
-              <circle cx="31" cy="28" r="4" fill="#4ade80"/>
-              <text x="54" y="34" fill="#0f3926" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="800" font-size="28" letter-spacing="-0.8">erEla</text>
-              <text x="55" y="47" fill="#16a34a" font-family="Plus Jakarta Sans, Arial, sans-serif" font-weight="600" font-size="9.5">Anda Sehat Bersamanya</text>
+            <svg
+              width="86"
+              height="28"
+              viewBox="0 0 180 56"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <rect x="2" y="6" width="44" height="44" rx="12" fill="#15803d" />
+              <path
+                d="M14 28C14 21.3726 19.3726 16 26 16H34V22H26C22.6863 22 20 24.6863 20 28C20 31.3137 22.6863 34 26 34H34V40H26C19.3726 40 14 34.6274 14 28Z"
+                fill="#ffffff"
+              />
+              <circle cx="31" cy="28" r="4" fill="#4ade80" />
+              <text
+                x="54"
+                y="34"
+                fill="#0f3926"
+                font-family="Plus Jakarta Sans, Arial, sans-serif"
+                font-weight="800"
+                font-size="28"
+                letter-spacing="-0.8"
+              >
+                erEla
+              </text>
+              <text
+                x="55"
+                y="47"
+                fill="#16a34a"
+                font-family="Plus Jakarta Sans, Arial, sans-serif"
+                font-weight="600"
+                font-size="9.5"
+              >
+                Anda Sehat Bersamanya
+              </text>
             </svg>
           </div>
           <div>
             <h1>R&amp;D Project &amp; Raw Material Compliance System</h1>
-            <div class="topbar-sub">Research &amp; Development Postcom &amp; Regulatory Compliance</div>
+            <div class="topbar-sub">
+              Research &amp; Development Postcom &amp; Regulatory Compliance
+            </div>
           </div>
         </div>
 
@@ -796,6 +930,14 @@
           onclick="switchTab('tabUsers', this)"
         >
           👥 Admin: Kelola Pengguna
+        </div>
+        <div
+          class="nav-tab"
+          id="navActivityLog"
+          style="display: none"
+          onclick="switchTab('tabActivityLog', this)"
+        >
+          📜 Activity Log
         </div>
       </div>
 
@@ -1011,7 +1153,6 @@
                     <th>Kode &amp; Nama Bahan Baku</th>
                     <th>Klasifikasi</th>
                     <th>Manufacture</th>
-                    <th>Fungsi</th>
                     <th>Status Sampel</th>
                     <th>Status Comply &amp; Keterangan</th>
                     <th>Aksi</th>
@@ -1122,6 +1263,32 @@
                   </tr>
                 </thead>
                 <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= TAB 5: ACTIVITY LOG ================= -->
+        <div id="tabActivityLog" class="tab-panel" style="display: none">
+          <div class="card">
+            <div class="toolbar">
+              <h3 style="margin: 0">Riwayat Aktivitas Sistem (Activity Log)</h3>
+              <button class="btn btn-outline" onclick="loadActivityLogs()">
+                🔄 Refresh Log
+              </button>
+            </div>
+            <div style="overflow-x: auto">
+              <table id="tblActivityLog" class="display" style="width: 100%">
+                <thead>
+                  <tr>
+                    <th>Waktu (WIB)</th>
+                    <th>Username</th>
+                    <th>Kode Project</th>
+                    <th>Aktivitas</th>
+                    <th>Detail Perubahan</th>
+                  </tr>
+                </thead>
+                <tbody id="activityLogTableBody"></tbody>
               </table>
             </div>
           </div>
@@ -1257,18 +1424,7 @@
             <label>Pilih Bahan Baku dari Master *</label>
             <select id="bomSelectMasterBB"></select>
           </div>
-          <div class="form-group">
-            <label>Fungsi Bahan</label>
-            <select id="bomFungsi">
-              <option>Zat Aktif (API)</option>
-              <option>Eksipien</option>
-              <option>Pelarut / Pembawa</option>
-              <option>Pengawet</option>
-              <option>Pewarna / Perasa</option>
-              <option>Stabilizer / Solubilizer</option>
-            </select>
-          </div>
-          <div class="form-group">
+          <div class="form-group form-full">
             <label>Status Ketersediaan Sampel</label>
             <select id="bomSampel">
               <option value="Ready">Ready</option>
@@ -1464,46 +1620,11 @@
       </div>
     </div>
 
-    <!-- ==================== JAVASCRIPT LOGIC (GITHUB PAGES -> GAS API) ==================== -->
+    <!-- ==================== JAVASCRIPT LOGIC (FETCH API KE APPS SCRIPT) ==================== -->
     <script>
-      // =========================================================================
-      // WAJIB DIISI: Ganti URL di bawah ini dengan Web App URL dari Google Apps Script
-      // (Deploy > Manage deployments > Web app URL yang berakhiran /exec)
-      // =========================================================================
-      const GAS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbwxJUI2JOFYOqtHK2rcB65gFV7-cwkzW41TFNrvRMZlLbNVqQcUSYufxK1EN59oagTD/exec";
-
-      /**
-       * Helper komunikasi ke Google Apps Script Web App API (tanpa CORS preflight)
-       */
-      async function callGasApi(action, payload = {}, showLoader = true) {
-        if (!GAS_WEB_APP_URL || GAS_WEB_APP_URL.includes("GANTI_DENGAN_DEPLOYMENT_ID_ANDA")) {
-          throw new Error("URL Web App Google Apps Script belum diisi pada index.html (konstanta GAS_WEB_APP_URL).");
-        }
-        const toast = document.getElementById("loadingToast");
-        if (showLoader && toast) toast.style.display = "block";
-
-        try {
-          const response = await fetch(GAS_WEB_APP_URL, {
-            method: "POST",
-            headers: {
-              "Content-Type": "text/plain;charset=utf-8",
-            },
-            body: JSON.stringify({ action, payload }),
-          });
-
-          if (!response.ok) {
-            throw new Error(`HTTP Error ${response.status}: Gagal terhubung ke server Apps Script.`);
-          }
-
-          const result = await response.json();
-          if (!result.ok) {
-            throw new Error(result.error || "Terjadi kesalahan pada server Apps Script.");
-          }
-          return result.data;
-        } finally {
-          if (showLoader && toast) toast.style.display = "none";
-        }
-      }
+      // ⚠️ GANTI URL DI BAWAH INI DENGAN WEB APP URL (/exec) DARI GOOGLE APPS SCRIPT ANDA
+      const APPS_SCRIPT_URL =
+        "https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_ANDA/exec";
 
       let currentUser = null;
       let appData = {
@@ -1516,7 +1637,38 @@
       let dtProjects = null,
         dtBom = null,
         dtMaster = null,
-        dtUsers = null;
+        dtUsers = null,
+        dtLogs = null;
+
+      // ----------------------------------------------------
+      // HELPER API FETCH (KOMUNIKASI GITHUB -> APPS SCRIPT)
+      // ----------------------------------------------------
+      function setLoading(isLoading) {
+        document.getElementById("loadingToast").style.display = isLoading
+          ? "block"
+          : "none";
+      }
+
+      async function callApi(action, payload = {}, user = null, silent = false) {
+        if (!silent) setLoading(true);
+        try {
+          const response = await fetch(APPS_SCRIPT_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action, payload, user }),
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP Error ${response.status}`);
+          }
+          const json = await response.json();
+          if (!json.success) {
+            throw new Error(json.message || "Terjadi kesalahan pada server.");
+          }
+          return json.data;
+        } finally {
+          if (!silent) setLoading(false);
+        }
+      }
 
       // ----------------------------------------------------
       // HELPER: FILTER PROJECT KHUSUS SPV_FORMULASI
@@ -1550,8 +1702,29 @@
       }
 
       // ----------------------------------------------------
-      // LOGIN & SESSION
+      // LOGIN & SESSION (MENDUKUNG SESSION STORAGE)
       // ----------------------------------------------------
+      window.addEventListener("DOMContentLoaded", () => {
+        const saved = sessionStorage.getItem("rnd_erela_user");
+        if (saved) {
+          try {
+            currentUser = JSON.parse(saved);
+            initAuthenticatedSession();
+          } catch (e) {
+            sessionStorage.removeItem("rnd_erela_user");
+          }
+        }
+      });
+
+      function initAuthenticatedSession() {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("appScreen").style.display = "block";
+        document.getElementById("userBadgeInfo").textContent =
+          `${currentUser.nama} • ${currentUser.role} (${currentUser.tim})`;
+        applyRolePermissions();
+        loadDashboard();
+      }
+
       function togglePasswordVisibility() {
         const inp = document.getElementById("loginPass");
         inp.type = inp.type === "password" ? "text" : "password";
@@ -1574,15 +1747,19 @@
         errBox.style.display = "none";
 
         try {
-          const res = await callGasApi("authenticateUser", { usernameOrEmail: u, password: p }, false);
+          const res = await callApi(
+            "authenticateUser",
+            { loginInput: u, password: p },
+            null,
+            true,
+          );
           if (res.success) {
             currentUser = res.user;
-            document.getElementById("loginScreen").style.display = "none";
-            document.getElementById("appScreen").style.display = "block";
-            document.getElementById("userBadgeInfo").textContent =
-              `${currentUser.nama} • ${currentUser.role} (${currentUser.tim})`;
-            applyRolePermissions();
-            await loadDashboard();
+            sessionStorage.setItem(
+              "rnd_erela_user",
+              JSON.stringify(currentUser),
+            );
+            initAuthenticatedSession();
           } else {
             errBox.textContent = res.message;
             errBox.style.display = "block";
@@ -1598,6 +1775,7 @@
 
       function logoutApp() {
         currentUser = null;
+        sessionStorage.removeItem("rnd_erela_user");
         document.getElementById("loginPass").value = "";
         document.getElementById("appScreen").style.display = "none";
         document.getElementById("loginScreen").style.display = "flex";
@@ -1605,9 +1783,17 @@
 
       function applyRolePermissions() {
         const r = currentUser.role;
-        document.getElementById("navAdminUsers").style.display =
-          r === "ADMIN" ? "block" : "none";
-        if (r === "ADMIN") loadUsersAdmin();
+        const isAdmin = r === "ADMIN";
+        document.getElementById("navAdminUsers").style.display = isAdmin
+          ? "block"
+          : "none";
+        document.getElementById("navActivityLog").style.display = isAdmin
+          ? "block"
+          : "none";
+        if (isAdmin) {
+          loadUsersAdmin();
+          loadActivityLogs();
+        }
 
         document.getElementById("btnAddProject").style.display =
           r === "ADMIN" || r === "SPV_FORMULASI" ? "inline-flex" : "none";
@@ -1642,7 +1828,7 @@
       // ----------------------------------------------------
       async function loadDashboard() {
         try {
-          const data = await callGasApi("getDashboardData", {});
+          const data = await callApi("getDashboardData");
           appData = data;
           renderSpvBbNotification();
           renderExpiryNotification();
@@ -1651,6 +1837,9 @@
           renderBomTable();
           renderMasterBBTable();
           updateKpis();
+          if (currentUser && currentUser.role === "ADMIN") {
+            loadActivityLogs();
+          }
         } catch (err) {
           alert("Gagal memuat data dashboard: " + err.message);
         }
@@ -1757,7 +1946,7 @@
         dtProjects = $("#tblProjects").DataTable({ pageLength: 10, order: [] });
       }
 
-      // TAB 2: BAHAN BAKU PER PROJECT (BOM)
+      // TAB 2: BAHAN BAKU PER PROJECT (13 KOLOM)
       function renderBomTable() {
         if (dtBom) {
           dtBom.destroy();
@@ -1808,12 +1997,12 @@
              </select>`
               : b.statusSampel;
 
-            const editBtnLabel =
+            const reviewBtnLabel =
               currentUser.role === "STAF_SOURCING_HALAL"
                 ? "Update Halal/Mutu"
-                : "🔍 Review / Edit";
-            const editComplianceBtn = canEditMaster
-              ? `<button class="btn btn-sm btn-primary" onclick="editMasterBB('${b.idMasterBB}')">${editBtnLabel}</button>`
+                : "🔍 Review Dokumen";
+            const reviewDocBtn = canEditMaster
+              ? `<button class="btn btn-sm btn-primary" onclick="editMasterBB('${b.idMasterBB}')">${reviewBtnLabel}</button>`
               : "";
 
             const deleteBtn = canModifyBom
@@ -1821,8 +2010,8 @@
               : "";
 
             const actionButtons =
-              editComplianceBtn || deleteBtn
-                ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">${editComplianceBtn}${deleteBtn}</div>`
+              reviewDocBtn || deleteBtn
+                ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">${reviewDocBtn}${deleteBtn}</div>`
                 : `<span style="color:#94a3b8; font-size:12px;">View Only</span>`;
 
             return `<tr>
@@ -1830,7 +2019,6 @@
           <td><strong>${b.kodeBB}</strong> - ${b.namaBB}</td>
           <td><span class="badge ${jenisBadge}">${b.jenisBB}</span> <span class="badge ${katBadge}">${b.kategoriBahan}</span></td>
           <td><small>${b.manufacture}</small></td>
-          <td>${b.fungsi}</td>
           <td>${sampelCell}</td>
           <td><span class="badge ${complyBadge}">${b.statusComply}</span><br><small>${b.keterangan}</small></td>
           <td>${actionButtons}</td>
@@ -1891,7 +2079,7 @@
             const btnLabel =
               currentUser.role === "STAF_SOURCING_HALAL"
                 ? "Update Halal/Mutu"
-                : "🔍 Review / Edit";
+                : "🔍 Review Dokumen";
             const editBtn = canEditMaster
               ? `<button class="btn btn-sm btn-primary" onclick="editMasterBB('${m.idMaster}')">${btnLabel}</button>`
               : `<span style="color:#94a3b8; font-size:12px;">View Only</span>`;
@@ -1980,8 +2168,10 @@
 
       async function sendManualAlertToSpv() {
         try {
-          await callGasApi("notifySpvBahanBaku", { triggerSource: `Manual oleh ${currentUser.nama}` });
-          alert("Email rekap berhasil dikirim!");
+          const msg = await callApi("notifySpvBahanBaku", {
+            triggerSource: `Manual oleh ${currentUser.nama}`,
+          });
+          alert(msg);
         } catch (e) {
           alert(e.message);
         }
@@ -1989,8 +2179,10 @@
 
       async function sendManualExpiryAlert() {
         try {
-          await callGasApi("notifyDocumentExpiry", { triggerSource: `Manual oleh ${currentUser.nama}` });
-          alert("Email peringatan masa kedaluwarsa berhasil dikirim!");
+          const msg = await callApi("notifyDocumentExpiry", {
+            triggerSource: `Manual oleh ${currentUser.nama}`,
+          });
+          alert(msg);
         } catch (e) {
           alert(e.message);
         }
@@ -2044,10 +2236,10 @@
         if (!payload.kodeProject || !payload.namaProject)
           return alert("Kode dan Nama Project wajib diisi!");
         try {
-          const msg = await callGasApi("createNewProject", { user: currentUser, payload });
+          const msg = await callApi("createNewProject", payload, currentUser);
           alert(msg);
           closeModal("modalNewProject");
-          await loadDashboard();
+          loadDashboard();
         } catch (e) {
           alert(e.message);
         }
@@ -2073,10 +2265,14 @@
           kendala: document.getElementById("epKendala").value,
         };
         try {
-          const msg = await callGasApi("updateProjectProgressAndIssue", { user: currentUser, payload });
+          const msg = await callApi(
+            "updateProjectProgressAndIssue",
+            payload,
+            currentUser,
+          );
           alert(msg);
           closeModal("modalEditProject");
-          await loadDashboard();
+          loadDashboard();
         } catch (e) {
           alert(e.message);
         }
@@ -2109,16 +2305,19 @@
         const payload = {
           kodeProject: document.getElementById("bomSelectProject").value,
           idMasterBB: document.getElementById("bomSelectMasterBB").value,
-          fungsiBahan: document.getElementById("bomFungsi").value,
           statusSampel: document.getElementById("bomSampel").value,
         };
         if (!payload.kodeProject || !payload.idMasterBB)
           return alert("Pilih Project dan Bahan Baku terlebih dahulu.");
         try {
-          const msg = await callGasApi("addMaterialToProjectWeb", { user: currentUser, payload });
+          const msg = await callApi(
+            "addMaterialToProjectWeb",
+            payload,
+            currentUser,
+          );
           alert(msg);
           closeModal("modalAddBom");
-          await loadDashboard();
+          loadDashboard();
         } catch (e) {
           alert(e.message);
         }
@@ -2126,8 +2325,12 @@
 
       async function changeBomSampel(idBom, newStatus) {
         try {
-          await callGasApi("updateBomSampleStatus", { user: currentUser, idBom, newStatus });
-          await loadDashboard();
+          await callApi(
+            "updateBomSampleStatus",
+            { idBom, newSampelStatus: newStatus },
+            currentUser,
+          );
+          loadDashboard();
         } catch (e) {
           alert(e.message);
         }
@@ -2136,9 +2339,9 @@
       async function removeBomItem(idBom) {
         if (!confirm("Hapus bahan baku ini dari project?")) return;
         try {
-          const msg = await callGasApi("deleteBomItem", { user: currentUser, idBom });
+          const msg = await callApi("deleteBomItem", { idBom }, currentUser);
           alert(msg);
-          await loadDashboard();
+          loadDashboard();
         } catch (e) {
           alert(e.message);
         }
@@ -2185,7 +2388,7 @@
             "Data Master Bahan Baku tidak ditemukan untuk item ini.",
           );
         document.getElementById("modalMasterTitle").textContent =
-          "Edit / Review Compliance Bahan Baku";
+          "Review / Edit Dokumen Compliance Bahan Baku";
         document.getElementById("mOldId").value = m.idMaster;
         document.getElementById("mKode").value = m.kode;
         document.getElementById("mNama").value = m.nama;
@@ -2230,10 +2433,14 @@
         if (!payload.kode || !payload.nama || !payload.manufacture)
           return alert("Kode, Nama, dan Manufacture wajib diisi!");
         try {
-          const msg = await callGasApi("saveMasterBahanBaku", { user: currentUser, payload });
+          const msg = await callApi(
+            "saveMasterBahanBaku",
+            payload,
+            currentUser,
+          );
           alert(msg);
           closeModal("modalMasterBB");
-          await loadDashboard();
+          loadDashboard();
         } catch (e) {
           alert(e.message);
         }
@@ -2252,9 +2459,9 @@
           rows = rows.filter((b) => b.kodeProject === selectedProj);
 
         let csv =
-          "Kode_Project,Nama_Project,Kode_BB,Nama_Bahan_Baku,Status_BB,Kategori_Bahan,Manufacture,Fungsi,Status_Sampel,Status_Comply,Keterangan\n";
+          "Kode_Project,Nama_Project,Kode_BB,Nama_Bahan_Baku,Status_BB,Kategori_Bahan,Manufacture,Status_Sampel,Status_Comply,Keterangan\n";
         rows.forEach((r) => {
-          csv += `"${r.kodeProject}","${r.namaProject}","${r.kodeBB}","${r.namaBB}","${r.jenisBB}","${r.kategoriBahan}","${r.manufacture}","${r.fungsi}","${r.statusSampel}","${r.statusComply}","${r.keterangan}"\n`;
+          csv += `"${r.kodeProject}","${r.namaProject}","${r.kodeBB}","${r.namaBB}","${r.jenisBB}","${r.kategoriBahan}","${r.manufacture}","${r.statusSampel}","${r.statusComply}","${r.keterangan}"\n`;
         });
 
         const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -2267,7 +2474,12 @@
       // ADMIN USERS MANAGEMENT
       async function loadUsersAdmin() {
         try {
-          const users = await callGasApi("getAllUsers", { role: currentUser.role }, false);
+          const users = await callApi(
+            "getAllUsers",
+            { requestingRole: currentUser.role },
+            currentUser,
+            true,
+          );
           if (dtUsers) {
             dtUsers.destroy();
             dtUsers = null;
@@ -2289,7 +2501,7 @@
             .join("");
           dtUsers = $("#tblUsers").DataTable({ pageLength: 10 });
         } catch (e) {
-          console.error(e);
+          console.error("Gagal memuat users:", e.message);
         }
       }
 
@@ -2315,7 +2527,7 @@
       }
 
       async function submitUserAdmin() {
-        const payload = {
+        const userData = {
           username: document.getElementById("uUsername").value,
           password: document.getElementById("uPassword").value,
           nama: document.getElementById("uNama").value,
@@ -2324,15 +2536,58 @@
           email: document.getElementById("uEmail").value,
           status: document.getElementById("uStatus").value,
         };
-        if (!payload.username || !payload.password || !payload.nama)
+        if (!userData.username || !userData.password || !userData.nama)
           return alert("Username, Password, dan Nama wajib diisi!");
         try {
-          const msg = await callGasApi("saveUserByAdmin", { user: currentUser, payload });
+          const msg = await callApi(
+            "saveUserByAdmin",
+            { userData },
+            currentUser,
+          );
           alert(msg);
           closeModal("modalUserAdmin");
-          await loadUsersAdmin();
+          loadUsersAdmin();
         } catch (e) {
           alert(e.message);
+        }
+      }
+
+      // ACTIVITY LOG VIEWER
+      async function loadActivityLogs() {
+        try {
+          const logs = await callApi(
+            "getActivityLogs",
+            { requestingRole: currentUser.role },
+            currentUser,
+            true,
+          );
+          if (dtLogs) {
+            dtLogs.destroy();
+            dtLogs = null;
+          }
+          document.getElementById("activityLogTableBody").innerHTML = logs
+            .map((l) => {
+              let actBadge = "bg-gray";
+              if (l.aktivitas.includes("NEW") || l.aktivitas.includes("ADD"))
+                actBadge = "bg-green";
+              else if (l.aktivitas.includes("UPDATE")) actBadge = "bg-blue";
+              else if (l.aktivitas.includes("DELETE")) actBadge = "bg-red";
+
+              return `<tr>
+                  <td style="white-space:nowrap;"><small>${l.timestamp}</small></td>
+                  <td><strong>${l.username}</strong></td>
+                  <td>${l.kodeProject || "-"}</td>
+                  <td><span class="badge ${actBadge}">${l.aktivitas}</span></td>
+                  <td><small>${l.detail}</small></td>
+                </tr>`;
+            })
+            .join("");
+          dtLogs = $("#tblActivityLog").DataTable({
+            pageLength: 15,
+            order: [],
+          });
+        } catch (e) {
+          console.error("Gagal memuat log:", e.message);
         }
       }
     </script>
