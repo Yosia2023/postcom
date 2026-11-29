@@ -1,788 +1,1565 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>R&D Project & Raw Material Compliance System</title>
-  <link rel="stylesheet" href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css">
-  <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
-  <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>R&D Project & Raw Material Compliance System</title>
+    <link
+      rel="stylesheet"
+      href="https://cdn.datatables.net/1.13.6/css/jquery.dataTables.min.css"
+    />
+    <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
+    <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 
-  <style>
-    :root {
-      --primary-dark: #123c28;
-      --primary-green: #1e6b43;
-      --accent-green: #2ca566;
-      --bg-light: #f1f5f9;
-      --card-bg: #ffffff;
-      --text-main: #1e293b;
-      --border: #e2e8f0;
-    }
-    * { box-sizing: border-box; font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; }
-    body { margin: 0; background: var(--bg-light); color: var(--text-main); }
-
-    /* LOADING OVERLAY */
-    #loadingOverlay {
-      display: none; position: fixed; inset: 0; background: rgba(255,255,255,0.65);
-      z-index: 9999; align-items: center; justify-content: center; font-weight: 700; color: var(--primary-dark);
-    }
-
-    /* LOGIN SPLIT-SCREEN CARD */
-    #loginScreen {
-      min-height: 100vh;
-      background: radial-gradient(circle at top left, #1d5c3d, #0d2b1d);
-      display: flex; align-items: center; justify-content: center; padding: 20px;
-    }
-    .login-card {
-      background: #ffffff; width: 100%; max-width: 900px; border-radius: 24px;
-      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
-      display: grid; grid-template-columns: 1fr 1fr; overflow: hidden;
-    }
-    .login-left { padding: 48px 42px; display: flex; flex-direction: column; justify-content: center; }
-    .brand-logo { display: flex; align-items: center; gap: 10px; font-weight: 800; color: var(--primary-dark); font-size: 16px; margin-bottom: 24px; }
-    .brand-dot { width: 14px; height: 14px; border-radius: 50%; background: linear-gradient(135deg, #2ca566, #123c28); }
-    .login-left h2 { margin: 0 0 6px; font-size: 26px; color: #0f172a; }
-    .login-left p { margin: 0 0 28px; color: #64748b; font-size: 13.5px; }
-    .pill-group { margin-bottom: 18px; position: relative; }
-    .pill-group label { display: block; font-size: 12px; font-weight: 600; color: #475569; margin-bottom: 6px; padding-left: 12px; }
-    .pill-input {
-      width: 100%; padding: 13px 20px; border-radius: 999px; border: 1.5px solid #cbd5e1;
-      font-size: 14px; outline: none; transition: 0.2s; background: #f8fafc;
-    }
-    .pill-input:focus { border-color: var(--accent-green); background: #fff; box-shadow: 0 0 0 3px rgba(44, 165, 102, 0.15); }
-    .toggle-pass { position: absolute; right: 16px; top: 34px; cursor: pointer; font-size: 13px; color: #64748b; user-select: none; }
-    .btn-login-pill {
-      width: 100%; padding: 14px; border-radius: 999px; border: none; cursor: pointer;
-      background: linear-gradient(135deg, #2ca566, #14452f); color: #fff;
-      font-size: 15px; font-weight: 700; letter-spacing: 0.4px; margin-top: 8px;
-      box-shadow: 0 10px 20px -5px rgba(20, 69, 47, 0.45); transition: 0.2s;
-    }
-    .btn-login-pill:hover { transform: translateY(-1px); filter: brightness(1.06); }
-    .login-right {
-      background: linear-gradient(160deg, #1b5e3c 0%, #2ca566 55%, #a7f3d0 100%);
-      position: relative; display: flex; flex-direction: column; justify-content: flex-end;
-      padding: 36px; color: #fff; overflow: hidden;
-    }
-    .scenery-svg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-    .scenery-caption {
-      position: relative; z-index: 2; background: rgba(13, 43, 29, 0.65);
-      backdrop-filter: blur(6px); padding: 18px 20px; border-radius: 16px;
-    }
-    @media (max-width: 768px) {
-      .login-card { grid-template-columns: 1fr; }
-      .login-right { display: none; }
-    }
-
-    /* MAIN APP LAYOUT */
-    #appScreen { display: none; }
-    .topbar {
-      background: var(--primary-dark); color: #fff; padding: 14px 28px;
-      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px;
-    }
-    .topbar h1 { margin: 0; font-size: 18px; }
-    .user-pill { background: rgba(255,255,255,0.14); padding: 6px 14px; border-radius: 999px; font-size: 13px; }
-    .nav-tabs {
-      background: #fff; padding: 0 28px; border-bottom: 1px solid var(--border);
-      display: flex; gap: 6px; overflow-x: auto;
-    }
-    .nav-tab {
-      padding: 14px 18px; cursor: pointer; font-weight: 600; font-size: 14px;
-      color: #64748b; border-bottom: 3px solid transparent; white-space: nowrap;
-    }
-    .nav-tab.active { color: var(--primary-green); border-bottom-color: var(--primary-green); }
-    .container { max-width: 1380px; margin: 22px auto; padding: 0 22px; }
-
-    /* KPI CARDS */
-    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 16px; margin-bottom: 20px; }
-    .kpi-card { background: #fff; padding: 18px; border-radius: 12px; border: 1px solid var(--border); box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
-    .kpi-title { font-size: 12.5px; color: #64748b; font-weight: 600; }
-    .kpi-val { font-size: 26px; font-weight: 800; margin-top: 6px; color: #0f172a; }
-
-    /* CARDS & CONTROLS */
-    .card { background: #fff; border-radius: 12px; padding: 20px; border: 1px solid var(--border); box-shadow: 0 1px 4px rgba(0,0,0,0.04); margin-bottom: 20px; }
-    .toolbar { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
-    .filter-row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
-    select, input[type="text"], input[type="date"], textarea {
-      padding: 8px 12px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 13.5px;
-    }
-
-    /* BUTTONS & BADGES */
-    .btn { padding: 8px 14px; border-radius: 8px; border: none; cursor: pointer; font-size: 13px; font-weight: 600; transition: 0.15s; }
-    .btn-sm { padding: 6px 11px; font-size: 12px; }
-    .btn-primary { background: #1e6b43; color: #fff; }
-    .btn-primary:hover { background: #14452f; }
-    .btn-success { background: #0d9488; color: #fff; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-outline { background: #fff; border: 1px solid #cbd5e1; color: #334155; }
-    .btn-outline:hover { background: #f8fafc; }
-
-    .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: 700; }
-    .bg-green { background: #dcfce7; color: #166534; }
-    .bg-red { background: #fee2e2; color: #991b1b; }
-    .bg-yellow { background: #fef3c7; color: #92400e; }
-    .bg-blue { background: #dbeafe; color: #1e40af; }
-    .bg-purple { background: #f3e8ff; color: #6b21a8; }
-    .bg-gray { background: #f1f5f9; color: #475569; }
-
-    /* DATATABLES OVERRIDES */
-    table.dataTable thead th { background: #f8fafc; color: #334155; font-size: 12.5px; border-bottom: 2px solid #cbd5e1; }
-    table.dataTable tbody td { font-size: 13px; vertical-align: middle; }
-    .dataTables_wrapper .dataTables_filter input { border-radius: 8px; border: 1px solid #cbd5e1; padding: 5px 10px; margin-bottom: 10px; }
-
-    /* MODALS */
-    .modal-backdrop {
-      display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.55);
-      z-index: 999; align-items: center; justify-content: center; padding: 16px;
-    }
-    .modal-box {
-      background: #fff; width: 100%; max-width: 620px; border-radius: 14px;
-      padding: 24px; max-height: 90vh; overflow-y: auto; box-shadow: 0 20px 35px rgba(0,0,0,0.25);
-    }
-    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 12px; }
-    .form-full { grid-column: 1 / -1; }
-    .form-group label { display: block; font-size: 12px; font-weight: 600; margin-bottom: 4px; color: #475569; }
-    .form-group input, .form-group select, .form-group textarea { width: 100%; }
-
-    .spv-scope-badge {
-      display: none; background: #ecfdf5; border: 1px solid #6ee7b7; color: #065f46;
-      padding: 6px 12px; border-radius: 8px; font-size: 12.5px; font-weight: 600;
-    }
-  </style>
-</head>
-<body>
-
-  <div id="loadingOverlay">⏳ Memproses data ke server...</div>
-
-  <!-- 1. HALAMAN LOGIN -->
-  <div id="loginScreen">
-    <div class="login-card">
-      <div class="login-left">
-        <div class="brand-logo"><span class="brand-dot"></span> R&D POSTCOM PORTAL</div>
-        <h2>Welcome Back</h2>
-        <p>Masuk menggunakan Username atau Email perusahaan Anda.</p>
-
-        <div class="pill-group">
-          <label>Username atau Email</label>
-          <input type="text" id="loginUser" class="pill-input" placeholder="contoh: aulia atau aulia@perusahaan.com">
-        </div>
-
-        <div class="pill-group">
-          <label>Password</label>
-          <input type="password" id="loginPass" class="pill-input" placeholder="••••••••" onkeydown="if(event.key==='Enter') handleLogin()">
-          <span class="toggle-pass" onclick="togglePasswordVisibility()">👁️</span>
-        </div>
-
-        <div id="loginError" style="color:#dc2626; font-size:13px; margin-bottom:10px; display:none;"></div>
-        <button class="btn-login-pill" id="btnLoginSubmit" onclick="handleLogin()">Log In</button>
-      </div>
-
-      <div class="login-right">
-        <svg class="scenery-svg" viewBox="0 0 400 500" preserveAspectRatio="none">
-          <defs>
-            <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stop-color="#134e32"/>
-              <stop offset="100%" stop-color="#34d399"/>
-            </linearGradient>
-          </defs>
-          <rect width="400" height="500" fill="url(#sky)"/>
-          <circle cx="300" cy="110" r="45" fill="#d1fae5" opacity="0.35"/>
-          <path d="M0,330 Q120,240 240,320 T400,290 L400,500 L0,500 Z" fill="#0f3d26" opacity="0.7"/>
-          <path d="M0,380 Q150,310 290,390 T400,360 L400,500 L0,500 Z" fill="#092919"/>
-        </svg>
-        <div class="scenery-caption">
-          <strong style="font-size:15px;">R&D Project & Compliance Tracking</strong>
-          <p style="margin:6px 0 0; font-size:12.5px; opacity:0.9;">
-            Monitoring formula, status bahan baku (Existing/Baru & API/Excipient), serta masa berlaku sertifikat Halal & GMP secara terpusat.
-          </p>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. HALAMAN UTAMA APLIKASI -->
-  <div id="appScreen">
-    <div class="topbar">
-      <h1>🧪 R&D Project & Compliance Management System</h1>
-      <div style="display:flex; align-items:center; gap:10px;">
-        <span class="user-pill" id="userBadgeInfo">-</span>
-        <button class="btn btn-sm btn-outline" style="background:transparent; color:#fff; border-color:rgba(255,255,255,0.4);" onclick="logoutApp()">Logout</button>
-      </div>
-    </div>
-
-    <div class="nav-tabs">
-      <div class="nav-tab active" onclick="switchTab('tabProjects', this)">📊 Tracking Progres & Kendala Project</div>
-      <div class="nav-tab" onclick="switchTab('tabBom', this)">🧬 Bahan Baku per Project (BOM)</div>
-      <div class="nav-tab" onclick="switchTab('tabMasterBB', this)">📦 Katalog Master Bahan Baku</div>
-      <div class="nav-tab" id="navAdminUsers" style="display:none;" onclick="switchTab('tabUsers', this)">👥 Admin: Kelola Pengguna</div>
-    </div>
-
-    <div class="container">
-      <!-- BANNER NOTIFIKASI SPV BAHAN BAKU -->
-      <div id="spvBbAlertBanner" style="display:none; background:#fef3c7; border-left:5px solid #d97706; color:#92400e; padding:14px 18px; border-radius:8px; margin-bottom:14px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <strong>⚠️ Perhatian Supervisor Bahan Baku: Ada Bahan Baku Belum Direview!</strong>
-            <div id="spvBbAlertText" style="font-size:13px; margin-top:4px;"></div>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-sm" style="background:#d97706; color:#fff;" onclick="goToUnreviewedMaster()">Review Master BB</button>
-            <button class="btn btn-sm btn-outline" onclick="sendManualAlertToSpv()">Kirim Email Rekap</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- BANNER NOTIFIKASI EXPIRY HALAL & GMP -->
-      <div id="expiryAlertBanner" style="display:none; background:#fee2e2; border-left:5px solid #dc2626; color:#991b1b; padding:14px 18px; border-radius:8px; margin-bottom:18px;">
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
-          <div>
-            <strong>🚨 Peringatan Masa Berlaku Dokumen Halal & Jaminan Mutu (GMP)!</strong>
-            <div id="expiryAlertText" style="font-size:13px; margin-top:4px;"></div>
-          </div>
-          <div style="display:flex; gap:8px;">
-            <button class="btn btn-sm btn-danger" onclick="goToExpiringMaster()">Cek Dokumen Expired/H-90</button>
-            <button class="btn btn-sm btn-outline" onclick="sendManualExpiryAlert()">Kirim Email Peringatan</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- KPI GRID -->
-      <div class="kpi-grid">
-        <div class="kpi-card"><div class="kpi-title">Total Project Ditampilkan</div><div class="kpi-val" id="kpiTotalProj">0</div></div>
-        <div class="kpi-card"><div class="kpi-title">Project Critical / Overdue</div><div class="kpi-val" style="color:#dc2626;" id="kpiCriticalProj">0</div></div>
-        <div class="kpi-card"><div class="kpi-title">Total Item Bahan Project</div><div class="kpi-val" id="kpiTotalBom">0</div></div>
-        <div class="kpi-card"><div class="kpi-title">Bahan Belum Comply</div><div class="kpi-val" style="color:#d97706;" id="kpiNotComplyBom">0</div></div>
-      </div>
-
-      <!-- TAB 1: TRACKING PROJECT -->
-      <div id="tabProjects" class="tab-panel">
-        <div class="card">
-          <div class="toolbar">
-            <div class="filter-row">
-              <select id="filterTimProj" onchange="renderProjectsTable()">
-                <option value="ALL">Semua Tim Postcom</option>
-                <option value="Postcom3">Postcom3</option>
-                <option value="Postcom4">Postcom4</option>
-              </select>
-              <label style="font-size:13px; font-weight:600; cursor:pointer;">
-                <input type="checkbox" id="chkMyProjectsOnly" onchange="renderProjectsTable()"> Hanya Project Saya
-              </label>
-            </div>
-            <button class="btn btn-primary" id="btnAddProject" onclick="openNewProjectModal()">+ Add Project Baru</button>
-          </div>
-
-          <div style="overflow-x:auto;">
-            <table id="tblProjects" class="display" style="width:100%">
-              <thead>
-                <tr>
-                  <th>Kode & Nama Project</th>
-                  <th>Tim / PIC</th>
-                  <th>Stage & Progres</th>
-                  <th>Target Pilot & Leadtime</th>
-                  <th>Kesiapan Bahan</th>
-                  <th>Kendala / Issue</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="projectsTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 2: BAHAN BAKU PER PROJECT (BOM) -->
-      <div id="tabBom" class="tab-panel" style="display:none;">
-        <div class="card">
-          <div class="toolbar">
-            <div class="filter-row">
-              <select id="filterBomProject" onchange="renderBomTable()">
-                <option value="ALL">-- Semua Project --</option>
-              </select>
-              <select id="filterBomComply" onchange="renderBomTable()">
-                <option value="ALL">Semua Status Comply</option>
-                <option value="Comply">Comply</option>
-                <option value="Not Comply">Not Comply</option>
-              </select>
-              <span id="spvBomScopeBadge" class="spv-scope-badge"></span>
-            </div>
-            <div style="display:flex; gap:8px; flex-wrap:wrap;">
-              <button class="btn btn-outline" onclick="exportBomCsv()">📥 Download CSV</button>
-              <button class="btn btn-primary" id="btnAddBomModal" onclick="openAddBomModal()">+ Add Bahan Baku ke Project</button>
-            </div>
-          </div>
-
-          <div style="overflow-x:auto;">
-            <table id="tblBom" class="display" style="width:100%">
-              <thead>
-                <tr>
-                  <th>Project</th>
-                  <th>Kode & Nama Bahan Baku</th>
-                  <th>Klasifikasi</th>
-                  <th>Manufacture</th>
-                  <th>Fungsi</th>
-                  <th>Status Sampel</th>
-                  <th>Status Comply & Keterangan</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="bomTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 3: KATALOG MASTER BAHAN BAKU -->
-      <div id="tabMasterBB" class="tab-panel" style="display:none;">
-        <div class="card">
-          <div class="toolbar">
-            <div class="filter-row">
-              <select id="filterMasterJenis" onchange="renderMasterBBTable()">
-                <option value="ALL">Existing & Baru</option>
-                <option value="Existing">Existing</option>
-                <option value="Baru">Baru</option>
-              </select>
-              <select id="filterMasterKategori" onchange="renderMasterBBTable()">
-                <option value="ALL">API & Excipient</option>
-                <option value="API">API (Zat Aktif)</option>
-                <option value="Excipient">Excipient</option>
-              </select>
-              <label style="font-size:13px; font-weight:600; color:#b45309; cursor:pointer;">
-                <input type="checkbox" id="chkOnlyUnreviewed" onchange="renderMasterBBTable()"> Belum Direview
-              </label>
-              <label style="font-size:13px; font-weight:600; color:#dc2626; cursor:pointer;">
-                <input type="checkbox" id="chkOnlyExpiring" onchange="renderMasterBBTable()"> Halal/GMP Expired/H-90
-              </label>
-            </div>
-            <button class="btn btn-success" id="btnAddMasterBB" onclick="openMasterBBModal()">+ Add Bahan Baku Baru ke Master</button>
-          </div>
-
-          <div style="overflow-x:auto;">
-            <table id="tblMasterBB" class="display" style="width:100%">
-              <thead>
-                <tr>
-                  <th>Kode, Nama & Klasifikasi</th>
-                  <th>Manufacture</th>
-                  <th>Dokumen SP / MP</th>
-                  <th>Halal & GMP Expiry</th>
-                  <th>Status Comply</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="masterBBTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-
-      <!-- TAB 4: ADMIN KELOLA USER -->
-      <div id="tabUsers" class="tab-panel" style="display:none;">
-        <div class="card">
-          <div class="toolbar">
-            <h3 style="margin:0;">Manajemen Akun & Hak Akses Pengguna</h3>
-            <button class="btn btn-primary" onclick="openUserModal()">+ Tambah User Baru</button>
-          </div>
-          <div style="overflow-x:auto;">
-            <table id="tblUsers" class="display" style="width:100%">
-              <thead>
-                <tr>
-                  <th>Username</th>
-                  <th>Nama Lengkap</th>
-                  <th>Role</th>
-                  <th>Tim Postcom</th>
-                  <th>Email</th>
-                  <th>Status</th>
-                  <th>Aksi</th>
-                </tr>
-              </thead>
-              <tbody id="usersTableBody"></tbody>
-            </table>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODALS -->
-  <div class="modal-backdrop" id="modalNewProject">
-    <div class="modal-box">
-      <h3 style="margin-top:0;">+ Tambah Project R&D Baru</h3>
-      <div class="form-grid">
-        <div class="form-group"><label>Kode Project *</label><input type="text" id="npKode" placeholder="misal: PRJ-O.35"></div>
-        <div class="form-group"><label>Tim Postcom *</label>
-          <select id="npTim"><option value="Postcom4">Postcom4</option><option value="Postcom3">Postcom3</option></select>
-        </div>
-        <div class="form-group form-full"><label>Nama Project / Produk *</label><input type="text" id="npNama"></div>
-        <div class="form-group"><label>Kategori Produk *</label>
-          <select id="npKategori"><option value="OBAT">OBAT</option><option value="SUPLEMEN">SUPLEMEN</option><option value="KOSMETIK">KOSMETIK</option></select>
-        </div>
-        <div class="form-group"><label>PIC Formulator *</label><input type="text" id="npPic"></div>
-        <div class="form-group"><label>Target Pilot Date *</label><input type="date" id="npTargetPilot"></div>
-        <div class="form-group form-full"><label>Catatan / Kendala Awal</label><textarea id="npKendala" rows="2"></textarea></div>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
-        <button class="btn btn-outline" onclick="closeModal('modalNewProject')">Batal</button>
-        <button class="btn btn-primary" onclick="submitNewProject()">Simpan Project</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="modalEditProject">
-    <div class="modal-box">
-      <h3 style="margin-top:0;">Update Progres & Kendala Project</h3>
-      <input type="hidden" id="epKode">
-      <div class="form-grid">
-        <div class="form-group form-full"><label>Stage Development</label>
-          <select id="epStage">
-            <option>Pre-Formulasi</option><option>Scale Lab - Trial Lab</option><option>Scalelab Trial T0</option>
-            <option>Scale Lab - ACC 1</option><option>Scale Lab - ACC 2</option><option>Scale Lab - ACC 3</option>
-            <option>Stabilita Lab</option><option>Pilot - T1</option><option>Registrasi</option>
-          </select>
-        </div>
-        <div class="form-group"><label>PIC Formulator</label><input type="text" id="epPic"></div>
-        <div class="form-group"><label>Target Pilot Date</label><input type="date" id="epTargetPilot"></div>
-        <div class="form-group form-full"><label>Issue / Kendala Terkini</label><textarea id="epKendala" rows="3"></textarea></div>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
-        <button class="btn btn-outline" onclick="closeModal('modalEditProject')">Batal</button>
-        <button class="btn btn-primary" onclick="submitUpdateProject()">Simpan Perubahan</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="modalAddBom">
-    <div class="modal-box">
-      <h3 style="margin-top:0;">+ Tambahkan Bahan Baku ke Project</h3>
-      <div class="form-grid">
-        <div class="form-group form-full">
-          <label>Pilih Project *</label>
-          <select id="bomSelectProject"></select>
-        </div>
-        <div class="form-group form-full">
-          <label>Pilih Bahan Baku dari Master *</label>
-          <select id="bomSelectMasterBB"></select>
-        </div>
-        <div class="form-group"><label>Fungsi Bahan</label>
-          <select id="bomFungsi">
-            <option>Zat Aktif (API)</option><option>Eksipien</option><option>Pelarut / Pembawa</option>
-            <option>Pengawet</option><option>Pewarna / Perasa</option><option>Stabilizer / Solubilizer</option>
-          </select>
-        </div>
-        <div class="form-group"><label>Status Ketersediaan Sampel</label>
-          <select id="bomSampel">
-            <option value="Ready">Ready</option>
-            <option value="Order / Menunggu Kedatangan">Order / Menunggu Kedatangan</option>
-            <option value="Belum Order">Belum Order</option>
-          </select>
-        </div>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
-        <button class="btn btn-outline" onclick="closeModal('modalAddBom')">Batal</button>
-        <button class="btn btn-primary" onclick="submitAddBom()">Tambahkan ke Project</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="modalMasterBB">
-    <div class="modal-box">
-      <h3 style="margin-top:0;" id="modalMasterTitle">Form Master Bahan Baku & Compliance</h3>
-      <input type="hidden" id="mOldId">
-      <div class="form-grid">
-        <div class="form-group"><label>Kode Bahan Baku *</label><input type="text" id="mKode" placeholder="5000G001"></div>
-        <div class="form-group"><label>Nama Bahan Baku *</label><input type="text" id="mNama"></div>
-        <div class="form-group form-full"><label>Manufacture (Pabrikan) *</label><input type="text" id="mManufacture"></div>
-        <div class="form-group"><label>Status Bahan *</label>
-          <select id="mJenis"><option value="Existing">Existing</option><option value="Baru">Baru</option></select>
-        </div>
-        <div class="form-group"><label>Kategori Bahan *</label>
-          <select id="mKategoriBahan"><option value="API">API</option><option value="Excipient">Excipient</option></select>
-        </div>
-        <div class="form-group"><label>Pustaka / Referensi</label><input type="text" id="mPustaka" placeholder="FI VI / USP"></div>
-        <div class="form-group"><label>No SP Bahan Baku</label><input type="text" id="mNoSP"></div>
-        <div class="form-group"><label>No MP Bahan Baku</label><input type="text" id="mNoMP"></div>
-        <div class="form-group"><label>No Sertifikat Halal</label><input type="text" id="mNoHalal"></div>
-        <div class="form-group"><label>Halal Expired Date</label><input type="date" id="mHalalExp"></div>
-        <div class="form-group"><label>Status GMP</label>
-          <select id="mStatusGMP"><option value="Valid">Valid</option><option value="Proses">Proses</option><option value="Expired">Expired</option></select>
-        </div>
-        <div class="form-group"><label>GMP Expired Date</label><input type="date" id="mGmpExp"></div>
-        <div class="form-group"><label>Dokumen DMF</label><input type="text" id="mDmf"></div>
-        <div class="form-group"><label>Referensi VMA</label><input type="text" id="mVma"></div>
-        <div class="form-group"><label>Comply Kategori OBAT</label>
-          <select id="mComplyObat"><option value="Not Comply">Not Comply</option><option value="Comply">Comply</option></select>
-        </div>
-        <div class="form-group"><label>Comply Kategori SUPLEMEN</label>
-          <select id="mComplySuplemen"><option value="Not Comply">Not Comply</option><option value="Comply">Comply</option></select>
-        </div>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
-        <button class="btn btn-outline" onclick="closeModal('modalMasterBB')">Batal</button>
-        <button class="btn btn-success" onclick="submitMasterBB()">Simpan Compliance BB</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="modal-backdrop" id="modalUserAdmin">
-    <div class="modal-box">
-      <h3 style="margin-top:0;">Kelola Akun Pengguna</h3>
-      <div class="form-grid">
-        <div class="form-group"><label>Username *</label><input type="text" id="uUsername"></div>
-        <div class="form-group"><label>Password *</label><input type="text" id="uPassword"></div>
-        <div class="form-group form-full"><label>Nama Lengkap *</label><input type="text" id="uNama"></div>
-        <div class="form-group"><label>Role *</label>
-          <select id="uRole">
-            <option value="SPV_FORMULASI">SPV_FORMULASI</option>
-            <option value="SPV_BAHAN_BAKU">SPV_BAHAN_BAKU</option>
-            <option value="STAF_SOURCING_HALAL">STAF_SOURCING_HALAL</option>
-            <option value="ADMIN">ADMIN</option>
-          </select>
-        </div>
-        <div class="form-group"><label>Tim Postcom</label>
-          <select id="uTim"><option value="ALL">ALL</option><option value="Postcom3">Postcom3</option><option value="Postcom4">Postcom4</option></select>
-        </div>
-        <div class="form-group"><label>Email</label><input type="text" id="uEmail"></div>
-        <div class="form-group"><label>Status Akun</label>
-          <select id="uStatus"><option value="Aktif">Aktif</option><option value="Nonaktif">Nonaktif</option></select>
-        </div>
-      </div>
-      <div style="display:flex; justify-content:flex-end; gap:8px; margin-top:18px;">
-        <button class="btn btn-outline" onclick="closeModal('modalUserAdmin')">Batal</button>
-        <button class="btn btn-primary" onclick="submitUserAdmin()">Simpan User</button>
-      </div>
-    </div>
-  </div>
-
-  <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbxIqdRsZy5teYPmY40YraIIFBWaBfg_xaedP-8M4qtvokwNaNyqXxbm2x4WCwvMn_eN/exec';
-
-    async function callGasApi(action, params = {}, showLoader = true) {
-      const overlay = document.getElementById('loadingOverlay');
-      if (showLoader) overlay.style.display = 'flex';
-      try {
-        const response = await fetch(GAS_API_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-          body: JSON.stringify({ action: action, params: params })
-        });
-        const json = await response.json();
-        if (!json.success) throw new Error(json.error || 'Terjadi kesalahan pada server.');
-        return json.data;
-      } finally {
-        if (showLoader) overlay.style.display = 'none';
+    <style>
+      :root {
+        --primary-dark: #123c28;
+        --primary-green: #1e6b43;
+        --accent-green: #2ca566;
+        --bg-light: #f1f5f9;
+        --card-bg: #ffffff;
+        --text-main: #1e293b;
+        --border: #e2e8f0;
       }
-    }
-
-    let currentUser = null;
-    let appData = { projects: [], bomList: [], masterBB: [], unreviewedData: { unreviewedMaster: [], unreviewedBom: [] }, expiringDocs: [] };
-    let dtProjects = null, dtBom = null, dtMaster = null, dtUsers = null;
-
-    function isProjectOwnedByCurrentSpv(project) {
-      if (!currentUser || currentUser.role !== 'SPV_FORMULASI') return true;
-      const picLower = String(project.pic || '').trim().toLowerCase();
-      const namaLower = String(currentUser.nama || '').trim().toLowerCase();
-      const userLower = String(currentUser.username || '').trim().toLowerCase();
-      return picLower !== '' && (namaLower.includes(picLower) || picLower.includes(namaLower) || picLower.includes(userLower));
-    }
-
-    function getAccessibleProjectsForBom() {
-      if (!currentUser) return [];
-      if (currentUser.role === 'SPV_FORMULASI') return appData.projects.filter(p => isProjectOwnedByCurrentSpv(p));
-      return appData.projects;
-    }
-
-    function togglePasswordVisibility() {
-      const inp = document.getElementById('loginPass');
-      inp.type = (inp.type === 'password') ? 'text' : 'password';
-    }
-
-    async function handleLogin() {
-      const u = document.getElementById('loginUser').value;
-      const p = document.getElementById('loginPass').value;
-      const errBox = document.getElementById('loginError');
-      const btn = document.getElementById('btnLoginSubmit');
-
-      if (!u || !p) {
-        errBox.textContent = 'Username/Email dan Password wajib diisi.';
-        errBox.style.display = 'block';
-        return;
+      * {
+        box-sizing: border-box;
+        font-family:
+          "Segoe UI",
+          system-ui,
+          -apple-system,
+          sans-serif;
+      }
+      body {
+        margin: 0;
+        background: var(--bg-light);
+        color: var(--text-main);
       }
 
-      btn.disabled = true;
-      btn.textContent = 'Memverifikasi...';
-      errBox.style.display = 'none';
+      /* LOADING OVERLAY */
+      #loadingOverlay {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(255, 255, 255, 0.65);
+        z-index: 9999;
+        align-items: center;
+        justify-content: center;
+        font-weight: 700;
+        color: var(--primary-dark);
+      }
 
-      try {
-        const res = await callGasApi('authenticateUser', { loginInput: u, password: p }, false);
-        if (res.success) {
-          currentUser = res.user;
-          document.getElementById('loginScreen').style.display = 'none';
-          document.getElementById('appScreen').style.display = 'block';
-          document.getElementById('userBadgeInfo').textContent = `${currentUser.nama} • ${currentUser.role} (${currentUser.tim})`;
-          applyRolePermissions();
-          await loadDashboard();
+      /* LOGIN SPLIT-SCREEN CARD */
+      #loginScreen {
+        min-height: 100vh;
+        background: radial-gradient(circle at top left, #1d5c3d, #0d2b1d);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .login-card {
+        background: #ffffff;
+        width: 100%;
+        max-width: 900px;
+        border-radius: 24px;
+        box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.45);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        overflow: hidden;
+      }
+      .login-left {
+        padding: 48px 42px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      .brand-logo {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        font-weight: 800;
+        color: var(--primary-dark);
+        font-size: 16px;
+        margin-bottom: 24px;
+      }
+      .brand-dot {
+        width: 14px;
+        height: 14px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #2ca566, #123c28);
+      }
+      .login-left h2 {
+        margin: 0 0 6px;
+        font-size: 26px;
+        color: #0f172a;
+      }
+      .login-left p {
+        margin: 0 0 28px;
+        color: #64748b;
+        font-size: 13.5px;
+      }
+      .pill-group {
+        margin-bottom: 18px;
+        position: relative;
+      }
+      .pill-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        color: #475569;
+        margin-bottom: 6px;
+        padding-left: 12px;
+      }
+      .pill-input {
+        width: 100%;
+        padding: 13px 20px;
+        border-radius: 999px;
+        border: 1.5px solid #cbd5e1;
+        font-size: 14px;
+        outline: none;
+        transition: 0.2s;
+        background: #f8fafc;
+      }
+      .pill-input:focus {
+        border-color: var(--accent-green);
+        background: #fff;
+        box-shadow: 0 0 0 3px rgba(44, 165, 102, 0.15);
+      }
+      .toggle-pass {
+        position: absolute;
+        right: 16px;
+        top: 34px;
+        cursor: pointer;
+        font-size: 13px;
+        color: #64748b;
+        user-select: none;
+      }
+      .btn-login-pill {
+        width: 100%;
+        padding: 14px;
+        border-radius: 999px;
+        border: none;
+        cursor: pointer;
+        background: linear-gradient(135deg, #2ca566, #14452f);
+        color: #fff;
+        font-size: 15px;
+        font-weight: 700;
+        letter-spacing: 0.4px;
+        margin-top: 8px;
+        box-shadow: 0 10px 20px -5px rgba(20, 69, 47, 0.45);
+        transition: 0.2s;
+      }
+      .btn-login-pill:hover {
+        transform: translateY(-1px);
+        filter: brightness(1.06);
+      }
+      .login-right {
+        background: linear-gradient(
+          160deg,
+          #1b5e3c 0%,
+          #2ca566 55%,
+          #a7f3d0 100%
+        );
+        position: relative;
+        display: flex;
+        flex-direction: column;
+        justify-content: flex-end;
+        padding: 36px;
+        color: #fff;
+        overflow: hidden;
+      }
+      .scenery-svg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+      }
+      .scenery-caption {
+        position: relative;
+        z-index: 2;
+        background: rgba(13, 43, 29, 0.65);
+        backdrop-filter: blur(6px);
+        padding: 18px 20px;
+        border-radius: 16px;
+      }
+      @media (max-width: 768px) {
+        .login-card {
+          grid-template-columns: 1fr;
+        }
+        .login-right {
+          display: none;
+        }
+      }
+
+      /* MAIN APP LAYOUT */
+      #appScreen {
+        display: none;
+      }
+      .topbar {
+        background: var(--primary-dark);
+        color: #fff;
+        padding: 14px 28px;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+      }
+      .topbar h1 {
+        margin: 0;
+        font-size: 18px;
+      }
+      .user-pill {
+        background: rgba(255, 255, 255, 0.14);
+        padding: 6px 14px;
+        border-radius: 999px;
+        font-size: 13px;
+      }
+      .nav-tabs {
+        background: #fff;
+        padding: 0 28px;
+        border-bottom: 1px solid var(--border);
+        display: flex;
+        gap: 6px;
+        overflow-x: auto;
+      }
+      .nav-tab {
+        padding: 14px 18px;
+        cursor: pointer;
+        font-weight: 600;
+        font-size: 14px;
+        color: #64748b;
+        border-bottom: 3px solid transparent;
+        white-space: nowrap;
+      }
+      .nav-tab.active {
+        color: var(--primary-green);
+        border-bottom-color: var(--primary-green);
+      }
+      .container {
+        max-width: 1380px;
+        margin: 22px auto;
+        padding: 0 22px;
+      }
+
+      /* KPI CARDS */
+      .kpi-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+        gap: 16px;
+        margin-bottom: 20px;
+      }
+      .kpi-card {
+        background: #fff;
+        padding: 18px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+      }
+      .kpi-title {
+        font-size: 12.5px;
+        color: #64748b;
+        font-weight: 600;
+      }
+      .kpi-val {
+        font-size: 26px;
+        font-weight: 800;
+        margin-top: 6px;
+        color: #0f172a;
+      }
+
+      /* CARDS & CONTROLS */
+      .card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 20px;
+        border: 1px solid var(--border);
+        box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+        margin-bottom: 20px;
+      }
+      .toolbar {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 12px;
+        margin-bottom: 16px;
+      }
+      .filter-row {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        align-items: center;
+      }
+      select,
+      input[type="text"],
+      input[type="date"],
+      textarea {
+        padding: 8px 12px;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        font-size: 13.5px;
+      }
+
+      /* BUTTONS & BADGES */
+      .btn {
+        padding: 8px 14px;
+        border-radius: 8px;
+        border: none;
+        cursor: pointer;
+        font-size: 13px;
+        font-weight: 600;
+        transition: 0.15s;
+      }
+      .btn-sm {
+        padding: 6px 11px;
+        font-size: 12px;
+      }
+      .btn-primary {
+        background: #1e6b43;
+        color: #fff;
+      }
+      .btn-primary:hover {
+        background: #14452f;
+      }
+      .btn-success {
+        background: #0d9488;
+        color: #fff;
+      }
+      .btn-danger {
+        background: #dc2626;
+        color: #fff;
+      }
+      .btn-outline {
+        background: #fff;
+        border: 1px solid #cbd5e1;
+        color: #334155;
+      }
+      .btn-outline:hover {
+        background: #f8fafc;
+      }
+
+      .badge {
+        display: inline-block;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 700;
+      }
+      .bg-green {
+        background: #dcfce7;
+        color: #166534;
+      }
+      .bg-red {
+        background: #fee2e2;
+        color: #991b1b;
+      }
+      .bg-yellow {
+        background: #fef3c7;
+        color: #92400e;
+      }
+      .bg-blue {
+        background: #dbeafe;
+        color: #1e40af;
+      }
+      .bg-purple {
+        background: #f3e8ff;
+        color: #6b21a8;
+      }
+      .bg-gray {
+        background: #f1f5f9;
+        color: #475569;
+      }
+
+      /* DATATABLES OVERRIDES */
+      table.dataTable thead th {
+        background: #f8fafc;
+        color: #334155;
+        font-size: 12.5px;
+        border-bottom: 2px solid #cbd5e1;
+      }
+      table.dataTable tbody td {
+        font-size: 13px;
+        vertical-align: middle;
+      }
+      .dataTables_wrapper .dataTables_filter input {
+        border-radius: 8px;
+        border: 1px solid #cbd5e1;
+        padding: 5px 10px;
+        margin-bottom: 10px;
+      }
+
+      /* MODALS */
+      .modal-backdrop {
+        display: none;
+        position: fixed;
+        inset: 0;
+        background: rgba(15, 23, 42, 0.55);
+        z-index: 999;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+      .modal-box {
+        background: #fff;
+        width: 100%;
+        max-width: 620px;
+        border-radius: 14px;
+        padding: 24px;
+        max-height: 90vh;
+        overflow-y: auto;
+        box-shadow: 0 20px 35px rgba(0, 0, 0, 0.25);
+      }
+      .form-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-top: 12px;
+      }
+      .form-full {
+        grid-column: 1 / -1;
+      }
+      .form-group label {
+        display: block;
+        font-size: 12px;
+        font-weight: 600;
+        margin-bottom: 4px;
+        color: #475569;
+      }
+      .form-group input,
+      .form-group select,
+      .form-group textarea {
+        width: 100%;
+      }
+
+      .spv-scope-badge {
+        display: none;
+        background: #ecfdf5;
+        border: 1px solid #6ee7b7;
+        color: #065f46;
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12.5px;
+        font-weight: 600;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="loadingOverlay">⏳ Memproses data ke server...</div>
+
+    <!-- 1. HALAMAN LOGIN -->
+    <div id="loginScreen">
+      <div class="login-card">
+        <div class="login-left">
+          <div class="brand-logo">
+            <span class="brand-dot"></span> R&D POSTCOM PORTAL
+          </div>
+          <h2>Welcome Back</h2>
+          <p>Masuk menggunakan Username atau Email perusahaan Anda.</p>
+
+          <div class="pill-group">
+            <label>Username atau Email</label>
+            <input
+              type="text"
+              id="loginUser"
+              class="pill-input"
+              placeholder="contoh: aulia atau aulia@perusahaan.com"
+            />
+          </div>
+
+          <div class="pill-group">
+            <label>Password</label>
+            <input
+              type="password"
+              id="loginPass"
+              class="pill-input"
+              placeholder="••••••••"
+              onkeydown="if (event.key === 'Enter') handleLogin();"
+            />
+            <span class="toggle-pass" onclick="togglePasswordVisibility()"
+              >👁️</span
+            >
+          </div>
+
+          <div
+            id="loginError"
+            style="
+              color: #dc2626;
+              font-size: 13px;
+              margin-bottom: 10px;
+              display: none;
+            "
+          ></div>
+          <button
+            class="btn-login-pill"
+            id="btnLoginSubmit"
+            onclick="handleLogin()"
+          >
+            Log In
+          </button>
+        </div>
+
+        <div class="login-right">
+          <svg
+            class="scenery-svg"
+            viewBox="0 0 400 500"
+            preserveAspectRatio="none"
+          >
+            <defs>
+              <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#134e32" />
+                <stop offset="100%" stop-color="#34d399" />
+              </linearGradient>
+            </defs>
+            <rect width="400" height="500" fill="url(#sky)" />
+            <circle cx="300" cy="110" r="45" fill="#d1fae5" opacity="0.35" />
+            <path
+              d="M0,330 Q120,240 240,320 T400,290 L400,500 L0,500 Z"
+              fill="#0f3d26"
+              opacity="0.7"
+            />
+            <path
+              d="M0,380 Q150,310 290,390 T400,360 L400,500 L0,500 Z"
+              fill="#092919"
+            />
+          </svg>
+          <div class="scenery-caption">
+            <strong style="font-size: 15px"
+              >R&D Project & Compliance Tracking</strong
+            >
+            <p style="margin: 6px 0 0; font-size: 12.5px; opacity: 0.9">
+              Monitoring formula, status bahan baku (Existing/Baru &
+              API/Excipient), serta masa berlaku sertifikat Halal & GMP secara
+              terpusat.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. HALAMAN UTAMA APLIKASI -->
+    <div id="appScreen">
+      <div class="topbar">
+        <h1>🧪 R&D Project & Compliance Management System</h1>
+        <div style="display: flex; align-items: center; gap: 10px">
+          <span class="user-pill" id="userBadgeInfo">-</span>
+          <button
+            class="btn btn-sm btn-outline"
+            style="
+              background: transparent;
+              color: #fff;
+              border-color: rgba(255, 255, 255, 0.4);
+            "
+            onclick="logoutApp()"
+          >
+            Logout
+          </button>
+        </div>
+      </div>
+
+      <div class="nav-tabs">
+        <div class="nav-tab active" onclick="switchTab('tabProjects', this)">
+          📊 Tracking Progres & Kendala Project
+        </div>
+        <div class="nav-tab" onclick="switchTab('tabBom', this)">
+          🧬 Bahan Baku per Project (BOM)
+        </div>
+        <div class="nav-tab" onclick="switchTab('tabMasterBB', this)">
+          📦 Katalog Master Bahan Baku
+        </div>
+        <div
+          class="nav-tab"
+          id="navAdminUsers"
+          style="display: none"
+          onclick="switchTab('tabUsers', this)"
+        >
+          👥 Admin: Kelola Pengguna
+        </div>
+      </div>
+
+      <div class="container">
+        <!-- BANNER NOTIFIKASI SPV BAHAN BAKU -->
+        <div
+          id="spvBbAlertBanner"
+          style="
+            display: none;
+            background: #fef3c7;
+            border-left: 5px solid #d97706;
+            color: #92400e;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 14px;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 10px;
+            "
+          >
+            <div>
+              <strong
+                >⚠️ Perhatian Supervisor Bahan Baku: Ada Bahan Baku Belum
+                Direview!</strong
+              >
+              <div
+                id="spvBbAlertText"
+                style="font-size: 13px; margin-top: 4px"
+              ></div>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button
+                class="btn btn-sm"
+                style="background: #d97706; color: #fff"
+                onclick="goToUnreviewedMaster()"
+              >
+                Review Master BB
+              </button>
+              <button
+                class="btn btn-sm btn-outline"
+                onclick="sendManualAlertToSpv()"
+              >
+                Kirim Email Rekap
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- BANNER NOTIFIKASI EXPIRY HALAL & GMP -->
+        <div
+          id="expiryAlertBanner"
+          style="
+            display: none;
+            background: #fee2e2;
+            border-left: 5px solid #dc2626;
+            color: #991b1b;
+            padding: 14px 18px;
+            border-radius: 8px;
+            margin-bottom: 18px;
+          "
+        >
+          <div
+            style="
+              display: flex;
+              justify-content: space-between;
+              align-items: center;
+              flex-wrap: wrap;
+              gap: 10px;
+            "
+          >
+            <div>
+              <strong
+                >🚨 Peringatan Masa Berlaku Dokumen Halal & Jaminan Mutu
+                (GMP)!</strong
+              >
+              <div
+                id="expiryAlertText"
+                style="font-size: 13px; margin-top: 4px"
+              ></div>
+            </div>
+            <div style="display: flex; gap: 8px">
+              <button
+                class="btn btn-sm btn-danger"
+                onclick="goToExpiringMaster()"
+              >
+                Cek Dokumen Expired/H-90
+              </button>
+              <button
+                class="btn btn-sm btn-outline"
+                onclick="sendManualExpiryAlert()"
+              >
+                Kirim Email Peringatan
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- KPI GRID -->
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-title">Total Project Ditampilkan</div>
+            <div class="kpi-val" id="kpiTotalProj">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Project Critical / Overdue</div>
+            <div class="kpi-val" style="color: #dc2626" id="kpiCriticalProj">
+              0
+            </div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Total Item Bahan Project</div>
+            <div class="kpi-val" id="kpiTotalBom">0</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-title">Bahan Belum Comply</div>
+            <div class="kpi-val" style="color: #d97706" id="kpiNotComplyBom">
+              0
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 1: TRACKING PROJECT -->
+        <div id="tabProjects" class="tab-panel">
+          <div class="card">
+            <div class="toolbar">
+              <div class="filter-row">
+                <select id="filterTimProj" onchange="renderProjectsTable()">
+                  <option value="ALL">Semua Tim Postcom</option>
+                  <option value="Postcom3">Postcom3</option>
+                  <option value="Postcom4">Postcom4</option>
+                </select>
+                <label
+                  style="font-size: 13px; font-weight: 600; cursor: pointer"
+                >
+                  <input
+                    type="checkbox"
+                    id="chkMyProjectsOnly"
+                    onchange="renderProjectsTable()"
+                  />
+                  Hanya Project Saya
+                </label>
+              </div>
+              <button
+                class="btn btn-primary"
+                id="btnAddProject"
+                onclick="openNewProjectModal()"
+              >
+                + Add Project Baru
+              </button>
+            </div>
+
+            <div style="overflow-x: auto">
+              <table id="tblProjects" class="display" style="width: 100%">
+                <thead>
+                  <tr>
+                    <th>Kode & Nama Project</th>
+                    <th>Tim / PIC</th>
+                    <th>Stage & Progres</th>
+                    <th>Target Pilot & Leadtime</th>
+                    <th>Kesiapan Bahan</th>
+                    <th>Kendala / Issue</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="projectsTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 2: BAHAN BAKU PER PROJECT (BOM) -->
+        <div id="tabBom" class="tab-panel" style="display: none">
+          <div class="card">
+            <div class="toolbar">
+              <div class="filter-row">
+                <select id="filterBomProject" onchange="renderBomTable()">
+                  <option value="ALL">-- Semua Project --</option>
+                </select>
+                <select id="filterBomComply" onchange="renderBomTable()">
+                  <option value="ALL">Semua Status Comply</option>
+                  <option value="Comply">Comply</option>
+                  <option value="Not Comply">Not Comply</option>
+                </select>
+                <span id="spvBomScopeBadge" class="spv-scope-badge"></span>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button class="btn btn-outline" onclick="exportBomCsv()">
+                  📥 Download CSV
+                </button>
+                <button
+                  class="btn btn-primary"
+                  id="btnAddBomModal"
+                  onclick="openAddBomModal()"
+                >
+                  + Add Bahan Baku ke Project
+                </button>
+              </div>
+            </div>
+
+            <div style="overflow-x: auto">
+              <table id="tblBom" class="display" style="width: 100%">
+                <thead>
+                  <tr>
+                    <th>Project</th>
+                    <th>Kode & Nama Bahan Baku</th>
+                    <th>Klasifikasi</th>
+                    <th>Manufacture</th>
+                    <th>Fungsi</th>
+                    <th>Status Sampel</th>
+                    <th>Status Comply & Keterangan</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="bomTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 3: KATALOG MASTER BAHAN BAKU -->
+        <div id="tabMasterBB" class="tab-panel" style="display: none">
+          <div class="card">
+            <div class="toolbar">
+              <div class="filter-row">
+                <select id="filterMasterJenis" onchange="renderMasterBBTable()">
+                  <option value="ALL">Existing & Baru</option>
+                  <option value="Existing">Existing</option>
+                  <option value="Baru">Baru</option>
+                </select>
+                <select
+                  id="filterMasterKategori"
+                  onchange="renderMasterBBTable()"
+                >
+                  <option value="ALL">API & Excipient</option>
+                  <option value="API">API (Zat Aktif)</option>
+                  <option value="Excipient">Excipient</option>
+                </select>
+                <label
+                  style="
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: #b45309;
+                    cursor: pointer;
+                  "
+                >
+                  <input
+                    type="checkbox"
+                    id="chkOnlyUnreviewed"
+                    onchange="renderMasterBBTable()"
+                  />
+                  Belum Direview
+                </label>
+                <label
+                  style="
+                    font-size: 13px;
+                    font-weight: 600;
+                    color: #dc2626;
+                    cursor: pointer;
+                  "
+                >
+                  <input
+                    type="checkbox"
+                    id="chkOnlyExpiring"
+                    onchange="renderMasterBBTable()"
+                  />
+                  Halal/GMP Expired/H-90
+                </label>
+              </div>
+              <button
+                class="btn btn-success"
+                id="btnAddMasterBB"
+                onclick="openMasterBBModal()"
+              >
+                + Add Bahan Baku Baru ke Master
+              </button>
+            </div>
+
+            <div style="overflow-x: auto">
+              <table id="tblMasterBB" class="display" style="width: 100%">
+                <thead>
+                  <tr>
+                    <th>Kode, Nama & Klasifikasi</th>
+                    <th>Manufacture</th>
+                    <th>Dokumen SP / MP</th>
+                    <th>Halal & GMP Expiry</th>
+                    <th>Status Comply</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="masterBBTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- TAB 4: ADMIN KELOLA USER -->
+        <div id="tabUsers" class="tab-panel" style="display: none">
+          <div class="card">
+            <div class="toolbar">
+              <h3 style="margin: 0">Manajemen Akun & Hak Akses Pengguna</h3>
+              <button class="btn btn-primary" onclick="openUserModal()">
+                + Tambah User Baru
+              </button>
+            </div>
+            <div style="overflow-x: auto">
+              <table id="tblUsers" class="display" style="width: 100%">
+                <thead>
+                  <tr>
+                    <th>Username</th>
+                    <th>Nama Lengkap</th>
+                    <th>Role</th>
+                    <th>Tim Postcom</th>
+                    <th>Email</th>
+                    <th>Status</th>
+                    <th>Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="usersTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- MODALS -->
+    <div class="modal-backdrop" id="modalNewProject">
+      <div class="modal-box">
+        <h3 style="margin-top: 0">+ Tambah Project R&D Baru</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Kode Project *</label
+            ><input type="text" id="npKode" placeholder="misal: PRJ-O.35" />
+          </div>
+          <div class="form-group">
+            <label>Tim Postcom *</label>
+            <select id="npTim">
+              <option value="Postcom4">Postcom4</option>
+              <option value="Postcom3">Postcom3</option>
+            </select>
+          </div>
+          <div class="form-group form-full">
+            <label>Nama Project / Produk *</label
+            ><input type="text" id="npNama" />
+          </div>
+          <div class="form-group">
+            <label>Kategori Produk *</label>
+            <select id="npKategori">
+              <option value="OBAT">OBAT</option>
+              <option value="SUPLEMEN">SUPLEMEN</option>
+              <option value="KOSMETIK">KOSMETIK</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>PIC Formulator *</label><input type="text" id="npPic" />
+          </div>
+          <div class="form-group">
+            <label>Target Pilot Date *</label
+            ><input type="date" id="npTargetPilot" />
+          </div>
+          <div class="form-group form-full">
+            <label>Catatan / Kendala Awal</label
+            ><textarea id="npKendala" rows="2"></textarea>
+          </div>
+        </div>
+        <div
+          style="
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+          "
+        >
+          <button
+            class="btn btn-outline"
+            onclick="closeModal('modalNewProject')"
+          >
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="submitNewProject()">
+            Simpan Project
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalEditProject">
+      <div class="modal-box">
+        <h3 style="margin-top: 0">Update Progres & Kendala Project</h3>
+        <input type="hidden" id="epKode" />
+        <div class="form-grid">
+          <div class="form-group form-full">
+            <label>Stage Development</label>
+            <select id="epStage">
+              <option>Pre-Formulasi</option>
+              <option>Scale Lab - Trial Lab</option>
+              <option>Scalelab Trial T0</option>
+              <option>Scale Lab - ACC 1</option>
+              <option>Scale Lab - ACC 2</option>
+              <option>Scale Lab - ACC 3</option>
+              <option>Stabilita Lab</option>
+              <option>Pilot - T1</option>
+              <option>Registrasi</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>PIC Formulator</label><input type="text" id="epPic" />
+          </div>
+          <div class="form-group">
+            <label>Target Pilot Date</label
+            ><input type="date" id="epTargetPilot" />
+          </div>
+          <div class="form-group form-full">
+            <label>Issue / Kendala Terkini</label
+            ><textarea id="epKendala" rows="3"></textarea>
+          </div>
+        </div>
+        <div
+          style="
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+          "
+        >
+          <button
+            class="btn btn-outline"
+            onclick="closeModal('modalEditProject')"
+          >
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="submitUpdateProject()">
+            Simpan Perubahan
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalAddBom">
+      <div class="modal-box">
+        <h3 style="margin-top: 0">+ Tambahkan Bahan Baku ke Project</h3>
+        <div class="form-grid">
+          <div class="form-group form-full">
+            <label>Pilih Project *</label>
+            <select id="bomSelectProject"></select>
+          </div>
+          <div class="form-group form-full">
+            <label>Pilih Bahan Baku dari Master *</label>
+            <select id="bomSelectMasterBB"></select>
+          </div>
+          <div class="form-group">
+            <label>Fungsi Bahan</label>
+            <select id="bomFungsi">
+              <option>Zat Aktif (API)</option>
+              <option>Eksipien</option>
+              <option>Pelarut / Pembawa</option>
+              <option>Pengawet</option>
+              <option>Pewarna / Perasa</option>
+              <option>Stabilizer / Solubilizer</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Status Ketersediaan Sampel</label>
+            <select id="bomSampel">
+              <option value="Ready">Ready</option>
+              <option value="Order / Menunggu Kedatangan">
+                Order / Menunggu Kedatangan
+              </option>
+              <option value="Belum Order">Belum Order</option>
+            </select>
+          </div>
+        </div>
+        <div
+          style="
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+          "
+        >
+          <button class="btn btn-outline" onclick="closeModal('modalAddBom')">
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="submitAddBom()">
+            Tambahkan ke Project
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalMasterBB">
+      <div class="modal-box">
+        <h3 style="margin-top: 0" id="modalMasterTitle">
+          Form Master Bahan Baku & Compliance
+        </h3>
+        <input type="hidden" id="mOldId" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Kode Bahan Baku *</label
+            ><input type="text" id="mKode" placeholder="5000G001" />
+          </div>
+          <div class="form-group">
+            <label>Nama Bahan Baku *</label><input type="text" id="mNama" />
+          </div>
+          <div class="form-group form-full">
+            <label>Manufacture (Pabrikan) *</label
+            ><input type="text" id="mManufacture" />
+          </div>
+          <div class="form-group">
+            <label>Status Bahan *</label>
+            <select id="mJenis">
+              <option value="Existing">Existing</option>
+              <option value="Baru">Baru</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Kategori Bahan *</label>
+            <select id="mKategoriBahan">
+              <option value="API">API</option>
+              <option value="Excipient">Excipient</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Pustaka / Referensi</label
+            ><input type="text" id="mPustaka" placeholder="FI VI / USP" />
+          </div>
+          <div class="form-group">
+            <label>No SP Bahan Baku</label><input type="text" id="mNoSP" />
+          </div>
+          <div class="form-group">
+            <label>No MP Bahan Baku</label><input type="text" id="mNoMP" />
+          </div>
+          <div class="form-group">
+            <label>No Sertifikat Halal</label
+            ><input type="text" id="mNoHalal" />
+          </div>
+          <div class="form-group">
+            <label>Halal Expired Date</label
+            ><input type="date" id="mHalalExp" />
+          </div>
+          <div class="form-group">
+            <label>Status GMP</label>
+            <select id="mStatusGMP">
+              <option value="Valid">Valid</option>
+              <option value="Proses">Proses</option>
+              <option value="Expired">Expired</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>GMP Expired Date</label><input type="date" id="mGmpExp" />
+          </div>
+          <div class="form-group">
+            <label>Dokumen DMF</label><input type="text" id="mDmf" />
+          </div>
+          <div class="form-group">
+            <label>Referensi VMA</label><input type="text" id="mVma" />
+          </div>
+          <div class="form-group">
+            <label>Comply Kategori OBAT</label>
+            <select id="mComplyObat">
+              <option value="Not Comply">Not Comply</option>
+              <option value="Comply">Comply</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Comply Kategori SUPLEMEN</label>
+            <select id="mComplySuplemen">
+              <option value="Not Comply">Not Comply</option>
+              <option value="Comply">Comply</option>
+            </select>
+          </div>
+        </div>
+        <div
+          style="
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+          "
+        >
+          <button class="btn btn-outline" onclick="closeModal('modalMasterBB')">
+            Batal
+          </button>
+          <button class="btn btn-success" onclick="submitMasterBB()">
+            Simpan Compliance BB
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal-backdrop" id="modalUserAdmin">
+      <div class="modal-box">
+        <h3 style="margin-top: 0">Kelola Akun Pengguna</h3>
+        <div class="form-grid">
+          <div class="form-group">
+            <label>Username *</label><input type="text" id="uUsername" />
+          </div>
+          <div class="form-group">
+            <label>Password *</label><input type="text" id="uPassword" />
+          </div>
+          <div class="form-group form-full">
+            <label>Nama Lengkap *</label><input type="text" id="uNama" />
+          </div>
+          <div class="form-group">
+            <label>Role *</label>
+            <select id="uRole">
+              <option value="SPV_FORMULASI">SPV_FORMULASI</option>
+              <option value="SPV_BAHAN_BAKU">SPV_BAHAN_BAKU</option>
+              <option value="STAF_SOURCING_HALAL">STAF_SOURCING_HALAL</option>
+              <option value="ADMIN">ADMIN</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Tim Postcom</label>
+            <select id="uTim">
+              <option value="ALL">ALL</option>
+              <option value="Postcom3">Postcom3</option>
+              <option value="Postcom4">Postcom4</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Email</label><input type="text" id="uEmail" />
+          </div>
+          <div class="form-group">
+            <label>Status Akun</label>
+            <select id="uStatus">
+              <option value="Aktif">Aktif</option>
+              <option value="Nonaktif">Nonaktif</option>
+            </select>
+          </div>
+        </div>
+        <div
+          style="
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 18px;
+          "
+        >
+          <button
+            class="btn btn-outline"
+            onclick="closeModal('modalUserAdmin')"
+          >
+            Batal
+          </button>
+          <button class="btn btn-primary" onclick="submitUserAdmin()">
+            Simpan User
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      // =========================================================================
+      // TEMPEL WEB APP URL APPS SCRIPT ANDA DI BARIS BAWAH INI:
+      // =========================================================================
+      const GAS_API_URL = "https://script.google.com/macros/s/AKfycbxIqdRsZy5teYPmY40YraIIFBWaBfg_xaedP-8M4qtvokwNaNyqXxbm2x4WCwvMn_eN/exec";
+
+      // Fungsi penghubung Vercel -> Google Apps Script (anti-CORS)
+      async function callGasApi(action, params = {}, showLoader = true) {
+        const overlay = document.getElementById("loadingOverlay");
+        if (showLoader) overlay.style.display = "flex";
+        try {
+          const response = await fetch(GAS_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "text/plain;charset=utf-8" },
+            body: JSON.stringify({ action: action, params: params }),
+          });
+          const json = await response.json();
+          if (!json.success)
+            throw new Error(json.error || "Terjadi kesalahan pada server.");
+          return json.data;
+        } finally {
+          if (showLoader) overlay.style.display = "none";
+        }
+      }
+
+      let currentUser = null;
+      let appData = {
+        projects: [],
+        bomList: [],
+        masterBB: [],
+        unreviewedData: { unreviewedMaster: [], unreviewedBom: [] },
+        expiringDocs: [],
+      };
+      let dtProjects = null,
+        dtBom = null,
+        dtMaster = null,
+        dtUsers = null;
+
+      function isProjectOwnedByCurrentSpv(project) {
+        if (!currentUser || currentUser.role !== "SPV_FORMULASI") return true;
+        const picLower = String(project.pic || "")
+          .trim()
+          .toLowerCase();
+        const namaLower = String(currentUser.nama || "")
+          .trim()
+          .toLowerCase();
+        const userLower = String(currentUser.username || "")
+          .trim()
+          .toLowerCase();
+        return (
+          picLower !== "" &&
+          (namaLower.includes(picLower) ||
+            picLower.includes(namaLower) ||
+            picLower.includes(userLower))
+        );
+      }
+
+      function getAccessibleProjectsForBom() {
+        if (!currentUser) return [];
+        if (currentUser.role === "SPV_FORMULASI")
+          return appData.projects.filter((p) => isProjectOwnedByCurrentSpv(p));
+        return appData.projects;
+      }
+
+      function togglePasswordVisibility() {
+        const inp = document.getElementById("loginPass");
+        inp.type = inp.type === "password" ? "text" : "password";
+      }
+
+      async function handleLogin() {
+        const u = document.getElementById("loginUser").value;
+        const p = document.getElementById("loginPass").value;
+        const errBox = document.getElementById("loginError");
+        const btn = document.getElementById("btnLoginSubmit");
+
+        if (!u || !p) {
+          errBox.textContent = "Username/Email dan Password wajib diisi.";
+          errBox.style.display = "block";
+          return;
+        }
+
+        btn.disabled = true;
+        btn.textContent = "Memverifikasi...";
+        errBox.style.display = "none";
+
+        try {
+          const res = await callGasApi(
+            "authenticateUser",
+            { loginInput: u, password: p },
+            false,
+          );
+          if (res.success) {
+            currentUser = res.user;
+            document.getElementById("loginScreen").style.display = "none";
+            document.getElementById("appScreen").style.display = "block";
+            document.getElementById("userBadgeInfo").textContent =
+              `${currentUser.nama} • ${currentUser.role} (${currentUser.tim})`;
+            applyRolePermissions();
+            await loadDashboard();
+          } else {
+            errBox.textContent = res.message;
+            errBox.style.display = "block";
+          }
+        } catch (err) {
+          errBox.textContent = "Error: " + err.message;
+          errBox.style.display = "block";
+        } finally {
+          btn.disabled = false;
+          btn.textContent = "Log In";
+        }
+      }
+
+      function logoutApp() {
+        currentUser = null;
+        document.getElementById("loginPass").value = "";
+        document.getElementById("appScreen").style.display = "none";
+        document.getElementById("loginScreen").style.display = "flex";
+      }
+
+      function applyRolePermissions() {
+        const r = currentUser.role;
+        document.getElementById("navAdminUsers").style.display =
+          r === "ADMIN" ? "block" : "none";
+        if (r === "ADMIN") loadUsersAdmin();
+
+        document.getElementById("btnAddProject").style.display =
+          r === "ADMIN" || r === "SPV_FORMULASI" ? "inline-block" : "none";
+        document.getElementById("btnAddMasterBB").style.display = [
+          "ADMIN",
+          "SPV_BAHAN_BAKU",
+          "STAF_SOURCING_HALAL",
+        ].includes(r)
+          ? "inline-block"
+          : "none";
+
+        const chkMyProj = document.getElementById("chkMyProjectsOnly");
+        const scopeBadge = document.getElementById("spvBomScopeBadge");
+        if (r === "SPV_FORMULASI") {
+          chkMyProj.checked = true;
+          if (
+            currentUser.tim === "Postcom3" ||
+            currentUser.tim === "Postcom4"
+          ) {
+            document.getElementById("filterTimProj").value = currentUser.tim;
+          }
+          scopeBadge.style.display = "inline-block";
+          scopeBadge.textContent = `🔒 Mode SPV Formulasi: Menampilkan khusus project milik ${currentUser.nama}`;
         } else {
-          errBox.textContent = res.message;
-          errBox.style.display = 'block';
+          chkMyProj.checked = false;
+          scopeBadge.style.display = "none";
         }
-      } catch (err) {
-        errBox.textContent = 'Error: ' + err.message;
-        errBox.style.display = 'block';
-      } finally {
-        btn.disabled = false;
-        btn.textContent = 'Log In';
       }
-    }
 
-    function logoutApp() {
-      currentUser = null;
-      document.getElementById('loginPass').value = '';
-      document.getElementById('appScreen').style.display = 'none';
-      document.getElementById('loginScreen').style.display = 'flex';
-    }
-
-    function applyRolePermissions() {
-      const r = currentUser.role;
-      document.getElementById('navAdminUsers').style.display = (r === 'ADMIN') ? 'block' : 'none';
-      if (r === 'ADMIN') loadUsersAdmin();
-
-      document.getElementById('btnAddProject').style.display = (r === 'ADMIN' || r === 'SPV_FORMULASI') ? 'inline-block' : 'none';
-      document.getElementById('btnAddMasterBB').style.display = ['ADMIN', 'SPV_BAHAN_BAKU', 'STAF_SOURCING_HALAL'].includes(r) ? 'inline-block' : 'none';
-
-      const chkMyProj = document.getElementById('chkMyProjectsOnly');
-      const scopeBadge = document.getElementById('spvBomScopeBadge');
-      if (r === 'SPV_FORMULASI') {
-        chkMyProj.checked = true;
-        if (currentUser.tim === 'Postcom3' || currentUser.tim === 'Postcom4') {
-          document.getElementById('filterTimProj').value = currentUser.tim;
+      async function loadDashboard() {
+        try {
+          const data = await callGasApi("getDashboardData");
+          appData = data;
+          renderSpvBbNotification();
+          renderExpiryNotification();
+          populateProjectDropdowns();
+          renderProjectsTable();
+          renderBomTable();
+          renderMasterBBTable();
+          updateKpis();
+        } catch (e) {
+          alert("Gagal memuat data: " + e.message);
         }
-        scopeBadge.style.display = 'inline-block';
-        scopeBadge.textContent = `🔒 Mode SPV Formulasi: Menampilkan khusus project milik ${currentUser.nama}`;
-      } else {
-        chkMyProj.checked = false;
-        scopeBadge.style.display = 'none';
       }
-    }
 
-    async function loadDashboard() {
-      try {
-        const data = await callGasApi('getDashboardData');
-        appData = data;
-        renderSpvBbNotification();
-        renderExpiryNotification();
-        populateProjectDropdowns();
-        renderProjectsTable();
-        renderBomTable();
-        renderMasterBBTable();
-        updateKpis();
-      } catch (e) {
-        alert('Gagal memuat data: ' + e.message);
+      function populateProjectDropdowns() {
+        const accessibleProjects = getAccessibleProjectsForBom();
+        const filterSelect = document.getElementById("filterBomProject");
+        const prevVal = filterSelect.value;
+        const defaultOptionLabel =
+          currentUser.role === "SPV_FORMULASI"
+            ? `-- Semua Project Saya (${accessibleProjects.length}) --`
+            : `-- Semua Project (${accessibleProjects.length}) --`;
+
+        filterSelect.innerHTML =
+          `<option value="ALL">${defaultOptionLabel}</option>` +
+          accessibleProjects
+            .map(
+              (p) =>
+                `<option value="${p.kode}">${p.kode} - ${p.nama} (PIC: ${p.pic})</option>`,
+            )
+            .join("");
+
+        if ([...filterSelect.options].some((o) => o.value === prevVal))
+          filterSelect.value = prevVal;
+
+        const modalProjSelect = document.getElementById("bomSelectProject");
+        modalProjSelect.innerHTML =
+          accessibleProjects.length > 0
+            ? accessibleProjects
+                .map(
+                  (p) =>
+                    `<option value="${p.kode}">${p.kode} - ${p.nama} (${p.kategori})</option>`,
+                )
+                .join("")
+            : `<option value="">Tidak ada project yang terdaftar atas nama Anda</option>`;
       }
-    }
 
-    function populateProjectDropdowns() {
-      const accessibleProjects = getAccessibleProjectsForBom();
-      const filterSelect = document.getElementById('filterBomProject');
-      const prevVal = filterSelect.value;
-      const defaultOptionLabel = (currentUser.role === 'SPV_FORMULASI')
-        ? `-- Semua Project Saya (${accessibleProjects.length}) --`
-        : `-- Semua Project (${accessibleProjects.length}) --`;
+      function updateKpis() {
+        const accessibleProjects = getAccessibleProjectsForBom();
+        const accessibleCodes = new Set(accessibleProjects.map((p) => p.kode));
+        const relevantBom =
+          currentUser.role === "SPV_FORMULASI"
+            ? appData.bomList.filter((b) => accessibleCodes.has(b.kodeProject))
+            : appData.bomList;
 
-      filterSelect.innerHTML = `<option value="ALL">${defaultOptionLabel}</option>` +
-        accessibleProjects.map(p => `<option value="${p.kode}">${p.kode} - ${p.nama} (PIC: ${p.pic})</option>`).join('');
+        document.getElementById("kpiTotalProj").textContent =
+          accessibleProjects.length;
+        document.getElementById("kpiCriticalProj").textContent =
+          accessibleProjects.filter(
+            (p) =>
+              p.warning.includes("CRITICAL") || p.warning.includes("OVERDUE"),
+          ).length;
+        document.getElementById("kpiTotalBom").textContent = relevantBom.length;
+        document.getElementById("kpiNotComplyBom").textContent =
+          relevantBom.filter((b) => b.statusComply !== "Comply").length;
+      }
 
-      if ([...filterSelect.options].some(o => o.value === prevVal)) filterSelect.value = prevVal;
+      function renderProjectsTable() {
+        if (dtProjects) {
+          dtProjects.destroy();
+          dtProjects = null;
+        }
+        const timFilter = document.getElementById("filterTimProj").value;
+        const myOnly = document.getElementById("chkMyProjectsOnly").checked;
 
-      const modalProjSelect = document.getElementById('bomSelectProject');
-      modalProjSelect.innerHTML = accessibleProjects.length > 0
-        ? accessibleProjects.map(p => `<option value="${p.kode}">${p.kode} - ${p.nama} (${p.kategori})</option>`).join('')
-        : `<option value="">Tidak ada project yang terdaftar atas nama Anda</option>`;
-    }
+        let list = appData.projects;
+        if (timFilter !== "ALL") list = list.filter((p) => p.tim === timFilter);
+        if (myOnly && currentUser.role === "SPV_FORMULASI")
+          list = list.filter((p) => isProjectOwnedByCurrentSpv(p));
 
-    function updateKpis() {
-      const accessibleProjects = getAccessibleProjectsForBom();
-      const accessibleCodes = new Set(accessibleProjects.map(p => p.kode));
-      const relevantBom = (currentUser.role === 'SPV_FORMULASI')
-        ? appData.bomList.filter(b => accessibleCodes.has(b.kodeProject))
-        : appData.bomList;
+        const canEdit = ["ADMIN", "SPV_FORMULASI"].includes(currentUser.role);
 
-      document.getElementById('kpiTotalProj').textContent = accessibleProjects.length;
-      document.getElementById('kpiCriticalProj').textContent = accessibleProjects.filter(p => p.warning.includes('CRITICAL') || p.warning.includes('OVERDUE')).length;
-      document.getElementById('kpiTotalBom').textContent = relevantBom.length;
-      document.getElementById('kpiNotComplyBom').textContent = relevantBom.filter(b => b.statusComply !== 'Comply').length;
-    }
+        document.getElementById("projectsTableBody").innerHTML = list
+          .map((p) => {
+            let warnBadge = "bg-green";
+            if (p.warning.includes("OVERDUE") || p.warning.includes("CRITICAL"))
+              warnBadge = "bg-red";
+            else if (p.warning.includes("WARNING")) warnBadge = "bg-yellow";
 
-    function renderProjectsTable() {
-      if (dtProjects) { dtProjects.destroy(); dtProjects = null; }
-      const timFilter = document.getElementById('filterTimProj').value;
-      const myOnly = document.getElementById('chkMyProjectsOnly').checked;
-
-      let list = appData.projects;
-      if (timFilter !== 'ALL') list = list.filter(p => p.tim === timFilter);
-      if (myOnly && currentUser.role === 'SPV_FORMULASI') list = list.filter(p => isProjectOwnedByCurrentSpv(p));
-
-      const canEdit = ['ADMIN', 'SPV_FORMULASI'].includes(currentUser.role);
-
-      document.getElementById('projectsTableBody').innerHTML = list.map(p => {
-        let warnBadge = 'bg-green';
-        if (p.warning.includes('OVERDUE') || p.warning.includes('CRITICAL')) warnBadge = 'bg-red';
-        else if (p.warning.includes('WARNING')) warnBadge = 'bg-yellow';
-
-        const actionHtml = canEdit
-          ? `<button class="btn btn-sm btn-primary" onclick="openEditProjectModal('${p.kode}')">Update</button>
+            const actionHtml = canEdit
+              ? `<button class="btn btn-sm btn-primary" onclick="openEditProjectModal('${p.kode}')">Update</button>
              <button class="btn btn-sm btn-outline" onclick="jumpToProjectBom('${p.kode}')">Lihat Bahan</button>`
-          : `<button class="btn btn-sm btn-outline" onclick="jumpToProjectBom('${p.kode}')">Lihat Bahan</button>`;
+              : `<button class="btn btn-sm btn-outline" onclick="jumpToProjectBom('${p.kode}')">Lihat Bahan</button>`;
 
-        return `<tr>
+            return `<tr>
           <td><strong>${p.kode}</strong><br>${p.nama} <span class="badge bg-blue">${p.kategori}</span></td>
           <td>${p.tim}<br><small>PIC: <b>${p.pic}</b></small></td>
           <td>${p.stage}<br><small>Progres: <b>${p.progress}%</b></small></td>
-          <td>${p.targetPilot || '-'}<br><span class="badge ${warnBadge}">${p.warning}</span></td>
+          <td>${p.targetPilot || "-"}<br><span class="badge ${warnBadge}">${p.warning}</span></td>
           <td><span class="badge bg-green">Comply: ${p.bahanComply}</span> <span class="badge bg-red">Not: ${p.bahanNotComply}</span></td>
-          <td><small>${p.kendala || '-'}</small></td>
+          <td><small>${p.kendala || "-"}</small></td>
           <td>${actionHtml}</td>
         </tr>`;
-      }).join('');
+          })
+          .join("");
 
-      dtProjects = $('#tblProjects').DataTable({ pageLength: 10, order: [] });
-    }
+        dtProjects = $("#tblProjects").DataTable({ pageLength: 10, order: [] });
+      }
 
-    function renderBomTable() {
-      if (dtBom) { dtBom.destroy(); dtBom = null; }
-      const accessibleProjects = getAccessibleProjectsForBom();
-      const allowedProjectCodes = new Set(accessibleProjects.map(p => p.kode));
-      const selectedProj = document.getElementById('filterBomProject').value;
-      const complyFilter = document.getElementById('filterBomComply').value;
+      function renderBomTable() {
+        if (dtBom) {
+          dtBom.destroy();
+          dtBom = null;
+        }
+        const accessibleProjects = getAccessibleProjectsForBom();
+        const allowedProjectCodes = new Set(
+          accessibleProjects.map((p) => p.kode),
+        );
+        const selectedProj = document.getElementById("filterBomProject").value;
+        const complyFilter = document.getElementById("filterBomComply").value;
 
-      let list = appData.bomList.filter(b => allowedProjectCodes.has(b.kodeProject));
-      if (selectedProj !== 'ALL') list = list.filter(b => b.kodeProject === selectedProj);
-      if (complyFilter !== 'ALL') list = list.filter(b => b.statusComply === complyFilter);
+        let list = appData.bomList.filter((b) =>
+          allowedProjectCodes.has(b.kodeProject),
+        );
+        if (selectedProj !== "ALL")
+          list = list.filter((b) => b.kodeProject === selectedProj);
+        if (complyFilter !== "ALL")
+          list = list.filter((b) => b.statusComply === complyFilter);
 
-      const canModifyBom = ['ADMIN', 'SPV_FORMULASI', 'SPV_BAHAN_BAKU'].includes(currentUser.role);
-      const canEditMaster = ['ADMIN', 'SPV_BAHAN_BAKU', 'STAF_SOURCING_HALAL'].includes(currentUser.role);
+        const canModifyBom = [
+          "ADMIN",
+          "SPV_FORMULASI",
+          "SPV_BAHAN_BAKU",
+        ].includes(currentUser.role);
+        const canEditMaster = [
+          "ADMIN",
+          "SPV_BAHAN_BAKU",
+          "STAF_SOURCING_HALAL",
+        ].includes(currentUser.role);
 
-      document.getElementById('bomTableBody').innerHTML = list.map(b => {
-        const jenisBadge = b.jenisBB === 'Baru' ? 'bg-purple' : 'bg-gray';
-        const katBadge = b.kategoriBahan === 'API' ? 'bg-blue' : 'bg-yellow';
-        const complyBadge = b.statusComply === 'Comply' ? 'bg-green' : 'bg-red';
+        document.getElementById("bomTableBody").innerHTML = list
+          .map((b) => {
+            const jenisBadge = b.jenisBB === "Baru" ? "bg-purple" : "bg-gray";
+            const katBadge =
+              b.kategoriBahan === "API" ? "bg-blue" : "bg-yellow";
+            const complyBadge =
+              b.statusComply === "Comply" ? "bg-green" : "bg-red";
 
-        const sampelCell = canModifyBom
-          ? `<select onchange="changeBomSampel('${b.idBom}', this.value)" style="padding:4px 8px; font-size:12px;">
-               <option value="Ready" ${b.statusSampel === 'Ready' ? 'selected' : ''}>Ready</option>
-               <option value="Order / Menunggu Kedatangan" ${b.statusSampel === 'Order / Menunggu Kedatangan' ? 'selected' : ''}>Order / Menunggu</option>
-               <option value="Belum Order" ${b.statusSampel === 'Belum Order' ? 'selected' : ''}>Belum Order</option>
+            const sampelCell = canModifyBom
+              ? `<select onchange="changeBomSampel('${b.idBom}', this.value)" style="padding:4px 8px; font-size:12px;">
+               <option value="Ready" ${b.statusSampel === "Ready" ? "selected" : ""}>Ready</option>
+               <option value="Order / Menunggu Kedatangan" ${b.statusSampel === "Order / Menunggu Kedatangan" ? "selected" : ""}>Order / Menunggu</option>
+               <option value="Belum Order" ${b.statusSampel === "Belum Order" ? "selected" : ""}>Belum Order</option>
              </select>`
-          : b.statusSampel;
+              : b.statusSampel;
 
-        const editBtnLabel = (currentUser.role === 'STAF_SOURCING_HALAL') ? 'Update Halal/Mutu' : 'Review / Edit';
-        const editComplianceBtn = canEditMaster
-          ? `<button class="btn btn-sm btn-primary" onclick="editMasterBB('${b.idMasterBB}')">${editBtnLabel}</button>`
-          : '';
-        const deleteBtn = canModifyBom
-          ? `<button class="btn btn-sm btn-danger" onclick="removeBomItem('${b.idBom}')">Hapus</button>`
-          : '';
-        const actionButtons = (editComplianceBtn || deleteBtn)
-          ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">${editComplianceBtn}${deleteBtn}</div>`
-          : `<span style="color:#94a3b8; font-size:12px;">View Only</span>`;
+            const editBtnLabel =
+              currentUser.role === "STAF_SOURCING_HALAL"
+                ? "Update Halal/Mutu"
+                : "Review / Edit";
+            const editComplianceBtn = canEditMaster
+              ? `<button class="btn btn-sm btn-primary" onclick="editMasterBB('${b.idMasterBB}')">${editBtnLabel}</button>`
+              : "";
+            const deleteBtn = canModifyBom
+              ? `<button class="btn btn-sm btn-danger" onclick="removeBomItem('${b.idBom}')">Hapus</button>`
+              : "";
+            const actionButtons =
+              editComplianceBtn || deleteBtn
+                ? `<div style="display:flex; gap:6px; flex-wrap:wrap;">${editComplianceBtn}${deleteBtn}</div>`
+                : `<span style="color:#94a3b8; font-size:12px;">View Only</span>`;
 
-        return `<tr>
+            return `<tr>
           <td><strong>${b.kodeProject}</strong><br><small>${b.namaProject}</small></td>
           <td><strong>${b.kodeBB}</strong> - ${b.namaBB}</td>
           <td><span class="badge ${jenisBadge}">${b.jenisBB}</span> <span class="badge ${katBadge}">${b.kategoriBahan}</span></td>
@@ -792,375 +1569,512 @@
           <td><span class="badge ${complyBadge}">${b.statusComply}</span><br><small>${b.keterangan}</small></td>
           <td>${actionButtons}</td>
         </tr>`;
-      }).join('');
+          })
+          .join("");
 
-      dtBom = $('#tblBom').DataTable({ pageLength: 10, order: [] });
-    }
+        dtBom = $("#tblBom").DataTable({ pageLength: 10, order: [] });
+      }
 
-    function renderMasterBBTable() {
-      if (dtMaster) { dtMaster.destroy(); dtMaster = null; }
-      const canEditMaster = ['ADMIN', 'SPV_BAHAN_BAKU', 'STAF_SOURCING_HALAL'].includes(currentUser.role);
-      const jenisFilter = document.getElementById('filterMasterJenis').value;
-      const katFilter = document.getElementById('filterMasterKategori').value;
-      const onlyUnreviewed = document.getElementById('chkOnlyUnreviewed').checked;
-      const onlyExpiring = document.getElementById('chkOnlyExpiring').checked;
+      function renderMasterBBTable() {
+        if (dtMaster) {
+          dtMaster.destroy();
+          dtMaster = null;
+        }
+        const canEditMaster = [
+          "ADMIN",
+          "SPV_BAHAN_BAKU",
+          "STAF_SOURCING_HALAL",
+        ].includes(currentUser.role);
+        const jenisFilter = document.getElementById("filterMasterJenis").value;
+        const katFilter = document.getElementById("filterMasterKategori").value;
+        const onlyUnreviewed =
+          document.getElementById("chkOnlyUnreviewed").checked;
+        const onlyExpiring = document.getElementById("chkOnlyExpiring").checked;
 
-      const unreviewedIds = new Set((appData.unreviewedData?.unreviewedMaster || []).map(x => x.idMaster));
-      const expiringMap = {};
-      (appData.expiringDocs || []).forEach(d => {
-        if (!expiringMap[d.idMaster]) expiringMap[d.idMaster] = [];
-        expiringMap[d.idMaster].push(d);
-      });
+        const unreviewedIds = new Set(
+          (appData.unreviewedData?.unreviewedMaster || []).map(
+            (x) => x.idMaster,
+          ),
+        );
+        const expiringMap = {};
+        (appData.expiringDocs || []).forEach((d) => {
+          if (!expiringMap[d.idMaster]) expiringMap[d.idMaster] = [];
+          expiringMap[d.idMaster].push(d);
+        });
 
-      let list = appData.masterBB;
-      if (jenisFilter !== 'ALL') list = list.filter(m => m.jenis === jenisFilter);
-      if (katFilter !== 'ALL') list = list.filter(m => m.kategoriBahan === katFilter);
-      if (onlyUnreviewed) list = list.filter(m => unreviewedIds.has(m.idMaster));
-      if (onlyExpiring) list = list.filter(m => expiringMap[m.idMaster]);
+        let list = appData.masterBB;
+        if (jenisFilter !== "ALL")
+          list = list.filter((m) => m.jenis === jenisFilter);
+        if (katFilter !== "ALL")
+          list = list.filter((m) => m.kategoriBahan === katFilter);
+        if (onlyUnreviewed)
+          list = list.filter((m) => unreviewedIds.has(m.idMaster));
+        if (onlyExpiring) list = list.filter((m) => expiringMap[m.idMaster]);
 
-      document.getElementById('masterBBTableBody').innerHTML = list.map(m => {
-        const expItems = expiringMap[m.idMaster] || [];
-        const expBadges = expItems.map(e =>
-          `<span class="badge ${e.sisaHari <= 30 ? 'bg-red' : 'bg-yellow'}">${e.jenisDokumen}: ${e.level}</span>`
-        ).join(' ');
+        document.getElementById("masterBBTableBody").innerHTML = list
+          .map((m) => {
+            const expItems = expiringMap[m.idMaster] || [];
+            const expBadges = expItems
+              .map(
+                (e) =>
+                  `<span class="badge ${e.sisaHari <= 30 ? "bg-red" : "bg-yellow"}">${e.jenisDokumen}: ${e.level}</span>`,
+              )
+              .join(" ");
 
-        const btnLabel = currentUser.role === 'STAF_SOURCING_HALAL' ? 'Update Halal/Mutu' : 'Review / Edit';
-        const editBtn = canEditMaster
-          ? `<button class="btn btn-sm btn-primary" onclick="editMasterBB('${m.idMaster}')">${btnLabel}</button>`
-          : `<span style="color:#94a3b8; font-size:12px;">View Only</span>`;
+            const btnLabel =
+              currentUser.role === "STAF_SOURCING_HALAL"
+                ? "Update Halal/Mutu"
+                : "Review / Edit";
+            const editBtn = canEditMaster
+              ? `<button class="btn btn-sm btn-primary" onclick="editMasterBB('${m.idMaster}')">${btnLabel}</button>`
+              : `<span style="color:#94a3b8; font-size:12px;">View Only</span>`;
 
-        return `<tr>
+            return `<tr>
           <td>
             <strong>${m.kode}</strong> - ${m.nama}<br>
-            <span class="badge ${m.jenis === 'Baru' ? 'bg-purple' : 'bg-gray'}">${m.jenis}</span>
-            <span class="badge ${m.kategoriBahan === 'API' ? 'bg-blue' : 'bg-yellow'}">${m.kategoriBahan}</span>
+            <span class="badge ${m.jenis === "Baru" ? "bg-purple" : "bg-gray"}">${m.jenis}</span>
+            <span class="badge ${m.kategoriBahan === "API" ? "bg-blue" : "bg-yellow"}">${m.kategoriBahan}</span>
           </td>
           <td><small>${m.manufacture}</small></td>
-          <td><small>SP: ${m.noSP || '-'}<br>MP: ${m.noMP || '-'}</small></td>
+          <td><small>SP: ${m.noSP || "-"}<br>MP: ${m.noMP || "-"}</small></td>
           <td>
-            <small>Halal Exp: <b>${m.halalExp || '-'}</b><br>GMP: ${m.statusGMP} (${m.gmpExp || '-'})</small><br>
+            <small>Halal Exp: <b>${m.halalExp || "-"}</b><br>GMP: ${m.statusGMP} (${m.gmpExp || "-"})</small><br>
             ${expBadges}
           </td>
           <td>
-            <span class="badge ${m.complyObat === 'Comply' ? 'bg-green' : 'bg-red'}">Obat: ${m.complyObat}</span><br>
-            <span class="badge ${m.complySuplemen === 'Comply' ? 'bg-green' : 'bg-red'}" style="margin-top:3px;">Suplemen: ${m.complySuplemen}</span>
+            <span class="badge ${m.complyObat === "Comply" ? "bg-green" : "bg-red"}">Obat: ${m.complyObat}</span><br>
+            <span class="badge ${m.complySuplemen === "Comply" ? "bg-green" : "bg-red"}" style="margin-top:3px;">Suplemen: ${m.complySuplemen}</span>
           </td>
           <td>${editBtn}</td>
         </tr>`;
-      }).join('');
+          })
+          .join("");
 
-      dtMaster = $('#tblMasterBB').DataTable({ pageLength: 10, order: [] });
-    }
+        dtMaster = $("#tblMasterBB").DataTable({ pageLength: 10, order: [] });
+      }
 
-    function renderSpvBbNotification() {
-      const banner = document.getElementById('spvBbAlertBanner');
-      if (!currentUser || !['SPV_BAHAN_BAKU', 'ADMIN'].includes(currentUser.role)) { banner.style.display = 'none'; return; }
-      const uMaster = appData.unreviewedData?.unreviewedMaster || [];
-      const uBom = appData.unreviewedData?.unreviewedBom || [];
-      if (uMaster.length > 0 || uBom.length > 0) {
-        banner.style.display = 'block';
-        document.getElementById('spvBbAlertText').innerHTML =
-          `Terdapat <b>${uMaster.length} item di Master Bahan Baku</b> dan <b>${uBom.length} bahan pada Project</b> yang masih Proses / Not Comply.`;
-      } else banner.style.display = 'none';
-    }
+      function renderSpvBbNotification() {
+        const banner = document.getElementById("spvBbAlertBanner");
+        if (
+          !currentUser ||
+          !["SPV_BAHAN_BAKU", "ADMIN"].includes(currentUser.role)
+        ) {
+          banner.style.display = "none";
+          return;
+        }
+        const uMaster = appData.unreviewedData?.unreviewedMaster || [];
+        const uBom = appData.unreviewedData?.unreviewedBom || [];
+        if (uMaster.length > 0 || uBom.length > 0) {
+          banner.style.display = "block";
+          document.getElementById("spvBbAlertText").innerHTML =
+            `Terdapat <b>${uMaster.length} item di Master Bahan Baku</b> dan <b>${uBom.length} bahan pada Project</b> yang masih Proses / Not Comply.`;
+        } else banner.style.display = "none";
+      }
 
-    function renderExpiryNotification() {
-      const banner = document.getElementById('expiryAlertBanner');
-      if (!currentUser || !['STAF_SOURCING_HALAL', 'SPV_BAHAN_BAKU', 'ADMIN'].includes(currentUser.role)) { banner.style.display = 'none'; return; }
-      const expList = appData.expiringDocs || [];
-      if (expList.length > 0) {
-        banner.style.display = 'block';
-        document.getElementById('expiryAlertText').innerHTML =
-          `Terdapat <b>${expList.length} dokumen Halal / GMP</b> yang kedaluwarsa atau sisa masa berlaku &le; 90 hari.`;
-      } else banner.style.display = 'none';
-    }
+      function renderExpiryNotification() {
+        const banner = document.getElementById("expiryAlertBanner");
+        if (
+          !currentUser ||
+          !["STAF_SOURCING_HALAL", "SPV_BAHAN_BAKU", "ADMIN"].includes(
+            currentUser.role,
+          )
+        ) {
+          banner.style.display = "none";
+          return;
+        }
+        const expList = appData.expiringDocs || [];
+        if (expList.length > 0) {
+          banner.style.display = "block";
+          document.getElementById("expiryAlertText").innerHTML =
+            `Terdapat <b>${expList.length} dokumen Halal / GMP</b> yang kedaluwarsa atau sisa masa berlaku &le; 90 hari.`;
+        } else banner.style.display = "none";
+      }
 
-    function goToUnreviewedMaster() {
-      document.getElementById('chkOnlyUnreviewed').checked = true;
-      document.getElementById('chkOnlyExpiring').checked = false;
-      switchTab('tabMasterBB', document.querySelectorAll('.nav-tab')[2]);
-      renderMasterBBTable();
-    }
+      function goToUnreviewedMaster() {
+        document.getElementById("chkOnlyUnreviewed").checked = true;
+        document.getElementById("chkOnlyExpiring").checked = false;
+        switchTab("tabMasterBB", document.querySelectorAll(".nav-tab")[2]);
+        renderMasterBBTable();
+      }
 
-    function goToExpiringMaster() {
-      document.getElementById('chkOnlyExpiring').checked = true;
-      document.getElementById('chkOnlyUnreviewed').checked = false;
-      switchTab('tabMasterBB', document.querySelectorAll('.nav-tab')[2]);
-      renderMasterBBTable();
-    }
+      function goToExpiringMaster() {
+        document.getElementById("chkOnlyExpiring").checked = true;
+        document.getElementById("chkOnlyUnreviewed").checked = false;
+        switchTab("tabMasterBB", document.querySelectorAll(".nav-tab")[2]);
+        renderMasterBBTable();
+      }
 
-    async function sendManualAlertToSpv() {
-      await callGasApi('notifySpvBahanBaku', { triggerSource: `Manual oleh ${currentUser.nama}` });
-      alert('Email rekap berhasil dikirim!');
-    }
+      async function sendManualAlertToSpv() {
+        await callGasApi("notifySpvBahanBaku", {
+          triggerSource: `Manual oleh ${currentUser.nama}`,
+        });
+        alert("Email rekap berhasil dikirim!");
+      }
 
-    async function sendManualExpiryAlert() {
-      await callGasApi('notifyDocumentExpiry', { triggerSource: `Manual oleh ${currentUser.nama}` });
-      alert('Email peringatan masa kedaluwarsa berhasil dikirim!');
-    }
+      async function sendManualExpiryAlert() {
+        await callGasApi("notifyDocumentExpiry", {
+          triggerSource: `Manual oleh ${currentUser.nama}`,
+        });
+        alert("Email peringatan masa kedaluwarsa berhasil dikirim!");
+      }
 
-    function switchTab(tabId, el) {
-      document.querySelectorAll('.tab-panel').forEach(p => p.style.display = 'none');
-      document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
-      document.getElementById(tabId).style.display = 'block';
-      if (el) el.classList.add('active');
-    }
+      function switchTab(tabId, el) {
+        document
+          .querySelectorAll(".tab-panel")
+          .forEach((p) => (p.style.display = "none"));
+        document
+          .querySelectorAll(".nav-tab")
+          .forEach((t) => t.classList.remove("active"));
+        document.getElementById(tabId).style.display = "block";
+        if (el) el.classList.add("active");
+      }
 
-    function jumpToProjectBom(kodeProject) {
-      document.getElementById('filterBomProject').value = kodeProject;
-      switchTab('tabBom', document.querySelectorAll('.nav-tab')[1]);
-      renderBomTable();
-    }
+      function jumpToProjectBom(kodeProject) {
+        document.getElementById("filterBomProject").value = kodeProject;
+        switchTab("tabBom", document.querySelectorAll(".nav-tab")[1]);
+        renderBomTable();
+      }
 
-    function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+      function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+      }
 
-    function openNewProjectModal() {
-      document.getElementById('npKode').value = '';
-      document.getElementById('npNama').value = '';
-      document.getElementById('npPic').value = (currentUser.role === 'SPV_FORMULASI') ? currentUser.nama : '';
-      if (currentUser.tim === 'Postcom3' || currentUser.tim === 'Postcom4') document.getElementById('npTim').value = currentUser.tim;
-      document.getElementById('modalNewProject').style.display = 'flex';
-    }
+      function openNewProjectModal() {
+        document.getElementById("npKode").value = "";
+        document.getElementById("npNama").value = "";
+        document.getElementById("npPic").value =
+          currentUser.role === "SPV_FORMULASI" ? currentUser.nama : "";
+        if (currentUser.tim === "Postcom3" || currentUser.tim === "Postcom4")
+          document.getElementById("npTim").value = currentUser.tim;
+        document.getElementById("modalNewProject").style.display = "flex";
+      }
 
-    async function submitNewProject() {
-      const payload = {
-        kodeProject: document.getElementById('npKode').value,
-        tim: document.getElementById('npTim').value,
-        namaProject: document.getElementById('npNama').value,
-        kategori: document.getElementById('npKategori').value,
-        pic: document.getElementById('npPic').value,
-        targetPilot: document.getElementById('npTargetPilot').value,
-        kendala: document.getElementById('npKendala').value
-      };
-      if (!payload.kodeProject || !payload.namaProject) return alert('Kode dan Nama Project wajib diisi!');
-      try {
-        const msg = await callGasApi('createNewProject', { userObj: currentUser, payload });
-        alert(msg);
-        closeModal('modalNewProject');
-        await loadDashboard();
-      } catch (e) { alert(e.message); }
-    }
+      async function submitNewProject() {
+        const payload = {
+          kodeProject: document.getElementById("npKode").value,
+          tim: document.getElementById("npTim").value,
+          namaProject: document.getElementById("npNama").value,
+          kategori: document.getElementById("npKategori").value,
+          pic: document.getElementById("npPic").value,
+          targetPilot: document.getElementById("npTargetPilot").value,
+          kendala: document.getElementById("npKendala").value,
+        };
+        if (!payload.kodeProject || !payload.namaProject)
+          return alert("Kode dan Nama Project wajib diisi!");
+        try {
+          const msg = await callGasApi("createNewProject", {
+            userObj: currentUser,
+            payload,
+          });
+          alert(msg);
+          closeModal("modalNewProject");
+          await loadDashboard();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
 
-    function openEditProjectModal(kode) {
-      const p = appData.projects.find(x => x.kode === kode);
-      if (!p) return;
-      document.getElementById('epKode').value = p.kode;
-      document.getElementById('epStage').value = p.stage;
-      document.getElementById('epPic').value = p.pic;
-      document.getElementById('epTargetPilot').value = p.targetPilot;
-      document.getElementById('epKendala').value = p.kendala;
-      document.getElementById('modalEditProject').style.display = 'flex';
-    }
+      function openEditProjectModal(kode) {
+        const p = appData.projects.find((x) => x.kode === kode);
+        if (!p) return;
+        document.getElementById("epKode").value = p.kode;
+        document.getElementById("epStage").value = p.stage;
+        document.getElementById("epPic").value = p.pic;
+        document.getElementById("epTargetPilot").value = p.targetPilot;
+        document.getElementById("epKendala").value = p.kendala;
+        document.getElementById("modalEditProject").style.display = "flex";
+      }
 
-    async function submitUpdateProject() {
-      const payload = {
-        kodeProject: document.getElementById('epKode').value,
-        stage: document.getElementById('epStage').value,
-        pic: document.getElementById('epPic').value,
-        targetPilot: document.getElementById('epTargetPilot').value,
-        kendala: document.getElementById('epKendala').value
-      };
-      try {
-        const msg = await callGasApi('updateProjectProgressAndIssue', { userObj: currentUser, payload });
-        alert(msg);
-        closeModal('modalEditProject');
-        await loadDashboard();
-      } catch (e) { alert(e.message); }
-    }
+      async function submitUpdateProject() {
+        const payload = {
+          kodeProject: document.getElementById("epKode").value,
+          stage: document.getElementById("epStage").value,
+          pic: document.getElementById("epPic").value,
+          targetPilot: document.getElementById("epTargetPilot").value,
+          kendala: document.getElementById("epKendala").value,
+        };
+        try {
+          const msg = await callGasApi("updateProjectProgressAndIssue", {
+            userObj: currentUser,
+            payload,
+          });
+          alert(msg);
+          closeModal("modalEditProject");
+          await loadDashboard();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
 
-    function openAddBomModal() {
-      const accessibleProjects = getAccessibleProjectsForBom();
-      if (accessibleProjects.length === 0) return alert('Anda belum memiliki project yang terdaftar atas nama Anda.');
-      const activeFilterProj = document.getElementById('filterBomProject').value;
-      if (activeFilterProj !== 'ALL') document.getElementById('bomSelectProject').value = activeFilterProj;
+      function openAddBomModal() {
+        const accessibleProjects = getAccessibleProjectsForBom();
+        if (accessibleProjects.length === 0)
+          return alert(
+            "Anda belum memiliki project yang terdaftar atas nama Anda.",
+          );
+        const activeFilterProj =
+          document.getElementById("filterBomProject").value;
+        if (activeFilterProj !== "ALL")
+          document.getElementById("bomSelectProject").value = activeFilterProj;
 
-      document.getElementById('bomSelectMasterBB').innerHTML = appData.masterBB.map(m =>
-        `<option value="${m.idMaster}">${m.kode} - ${m.nama} [${m.jenis} | ${m.kategoriBahan}] (${m.manufacture})</option>`
-      ).join('');
-      document.getElementById('modalAddBom').style.display = 'flex';
-    }
+        document.getElementById("bomSelectMasterBB").innerHTML =
+          appData.masterBB
+            .map(
+              (m) =>
+                `<option value="${m.idMaster}">${m.kode} - ${m.nama} [${m.jenis} | ${m.kategoriBahan}] (${m.manufacture})</option>`,
+            )
+            .join("");
+        document.getElementById("modalAddBom").style.display = "flex";
+      }
 
-    async function submitAddBom() {
-      const payload = {
-        kodeProject: document.getElementById('bomSelectProject').value,
-        idMasterBB: document.getElementById('bomSelectMasterBB').value,
-        fungsiBahan: document.getElementById('bomFungsi').value,
-        statusSampel: document.getElementById('bomSampel').value
-      };
-      if (!payload.kodeProject || !payload.idMasterBB) return alert('Pilih Project dan Bahan Baku terlebih dahulu.');
-      try {
-        const msg = await callGasApi('addMaterialToProjectWeb', { userObj: currentUser, payload });
-        alert(msg);
-        closeModal('modalAddBom');
-        await loadDashboard();
-      } catch (e) { alert(e.message); }
-    }
+      async function submitAddBom() {
+        const payload = {
+          kodeProject: document.getElementById("bomSelectProject").value,
+          idMasterBB: document.getElementById("bomSelectMasterBB").value,
+          fungsiBahan: document.getElementById("bomFungsi").value,
+          statusSampel: document.getElementById("bomSampel").value,
+        };
+        if (!payload.kodeProject || !payload.idMasterBB)
+          return alert("Pilih Project dan Bahan Baku terlebih dahulu.");
+        try {
+          const msg = await callGasApi("addMaterialToProjectWeb", {
+            userObj: currentUser,
+            payload,
+          });
+          alert(msg);
+          closeModal("modalAddBom");
+          await loadDashboard();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
 
-    async function changeBomSampel(idBom, newStatus) {
-      try {
-        await callGasApi('updateBomSampleStatus', { userObj: currentUser, idBom, newSampelStatus: newStatus });
-        await loadDashboard();
-      } catch (e) { alert(e.message); }
-    }
+      async function changeBomSampel(idBom, newStatus) {
+        try {
+          await callGasApi("updateBomSampleStatus", {
+            userObj: currentUser,
+            idBom,
+            newSampelStatus: newStatus,
+          });
+          await loadDashboard();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
 
-    async function removeBomItem(idBom) {
-      if (!confirm('Hapus bahan baku ini dari project?')) return;
-      try {
-        const msg = await callGasApi('deleteBomItem', { userObj: currentUser, idBom });
-        alert(msg);
-        await loadDashboard();
-      } catch (e) { alert(e.message); }
-    }
+      async function removeBomItem(idBom) {
+        if (!confirm("Hapus bahan baku ini dari project?")) return;
+        try {
+          const msg = await callGasApi("deleteBomItem", {
+            userObj: currentUser,
+            idBom,
+          });
+          alert(msg);
+          await loadDashboard();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
 
-    function setMasterFormFieldLocks() {
-      const isSourcingHalal = (currentUser.role === 'STAF_SOURCING_HALAL');
-      document.getElementById('mNoSP').disabled = isSourcingHalal;
-      document.getElementById('mNoMP').disabled = isSourcingHalal;
-    }
+      function setMasterFormFieldLocks() {
+        const isSourcingHalal = currentUser.role === "STAF_SOURCING_HALAL";
+        document.getElementById("mNoSP").disabled = isSourcingHalal;
+        document.getElementById("mNoMP").disabled = isSourcingHalal;
+      }
 
-    function openMasterBBModal() {
-      document.getElementById('modalMasterTitle').textContent = '+ Tambah Master Bahan Baku Baru';
-      document.getElementById('mOldId').value = '';
-      ['mKode', 'mNama', 'mManufacture', 'mPustaka', 'mNoSP', 'mNoMP', 'mNoHalal', 'mHalalExp', 'mGmpExp', 'mDmf', 'mVma'].forEach(id => {
-        document.getElementById(id).value = '';
-      });
-      document.getElementById('mJenis').value = 'Baru';
-      document.getElementById('mKategoriBahan').value = 'API';
-      document.getElementById('mStatusGMP').value = 'Proses';
-      document.getElementById('mComplyObat').value = 'Not Comply';
-      document.getElementById('mComplySuplemen').value = 'Not Comply';
-      setMasterFormFieldLocks();
-      document.getElementById('modalMasterBB').style.display = 'flex';
-    }
+      function openMasterBBModal() {
+        document.getElementById("modalMasterTitle").textContent =
+          "+ Tambah Master Bahan Baku Baru";
+        document.getElementById("mOldId").value = "";
+        [
+          "mKode",
+          "mNama",
+          "mManufacture",
+          "mPustaka",
+          "mNoSP",
+          "mNoMP",
+          "mNoHalal",
+          "mHalalExp",
+          "mGmpExp",
+          "mDmf",
+          "mVma",
+        ].forEach((id) => {
+          document.getElementById(id).value = "";
+        });
+        document.getElementById("mJenis").value = "Baru";
+        document.getElementById("mKategoriBahan").value = "API";
+        document.getElementById("mStatusGMP").value = "Proses";
+        document.getElementById("mComplyObat").value = "Not Comply";
+        document.getElementById("mComplySuplemen").value = "Not Comply";
+        setMasterFormFieldLocks();
+        document.getElementById("modalMasterBB").style.display = "flex";
+      }
 
-    function editMasterBB(idMaster) {
-      const m = appData.masterBB.find(x => x.idMaster === idMaster);
-      if (!m) return alert('Data Master Bahan Baku tidak ditemukan untuk item ini.');
-      document.getElementById('modalMasterTitle').textContent = 'Edit / Review Compliance Bahan Baku';
-      document.getElementById('mOldId').value = m.idMaster;
-      document.getElementById('mKode').value = m.kode;
-      document.getElementById('mNama').value = m.nama;
-      document.getElementById('mManufacture').value = m.manufacture;
-      document.getElementById('mJenis').value = m.jenis;
-      document.getElementById('mKategoriBahan').value = m.kategoriBahan;
-      document.getElementById('mPustaka').value = m.pustaka || '';
-      document.getElementById('mNoSP').value = m.noSP || '';
-      document.getElementById('mNoMP').value = m.noMP || '';
-      document.getElementById('mNoHalal').value = m.noHalal || '';
-      document.getElementById('mHalalExp').value = m.halalExp || '';
-      document.getElementById('mStatusGMP').value = m.statusGMP || 'Proses';
-      document.getElementById('mGmpExp').value = m.gmpExp || '';
-      document.getElementById('mDmf').value = m.dmf || '';
-      document.getElementById('mVma').value = m.vma || '';
-      document.getElementById('mComplyObat').value = m.complyObat;
-      document.getElementById('mComplySuplemen').value = m.complySuplemen;
-      setMasterFormFieldLocks();
-      document.getElementById('modalMasterBB').style.display = 'flex';
-    }
+      function editMasterBB(idMaster) {
+        const m = appData.masterBB.find((x) => x.idMaster === idMaster);
+        if (!m)
+          return alert(
+            "Data Master Bahan Baku tidak ditemukan untuk item ini.",
+          );
+        document.getElementById("modalMasterTitle").textContent =
+          "Edit / Review Compliance Bahan Baku";
+        document.getElementById("mOldId").value = m.idMaster;
+        document.getElementById("mKode").value = m.kode;
+        document.getElementById("mNama").value = m.nama;
+        document.getElementById("mManufacture").value = m.manufacture;
+        document.getElementById("mJenis").value = m.jenis;
+        document.getElementById("mKategoriBahan").value = m.kategoriBahan;
+        document.getElementById("mPustaka").value = m.pustaka || "";
+        document.getElementById("mNoSP").value = m.noSP || "";
+        document.getElementById("mNoMP").value = m.noMP || "";
+        document.getElementById("mNoHalal").value = m.noHalal || "";
+        document.getElementById("mHalalExp").value = m.halalExp || "";
+        document.getElementById("mStatusGMP").value = m.statusGMP || "Proses";
+        document.getElementById("mGmpExp").value = m.gmpExp || "";
+        document.getElementById("mDmf").value = m.dmf || "";
+        document.getElementById("mVma").value = m.vma || "";
+        document.getElementById("mComplyObat").value = m.complyObat;
+        document.getElementById("mComplySuplemen").value = m.complySuplemen;
+        setMasterFormFieldLocks();
+        document.getElementById("modalMasterBB").style.display = "flex";
+      }
 
-    async function submitMasterBB() {
-      const payload = {
-        oldIdMaster: document.getElementById('mOldId').value,
-        kode: document.getElementById('mKode').value,
-        nama: document.getElementById('mNama').value,
-        manufacture: document.getElementById('mManufacture').value,
-        jenis: document.getElementById('mJenis').value,
-        kategoriBahan: document.getElementById('mKategoriBahan').value,
-        pustaka: document.getElementById('mPustaka').value,
-        noSP: document.getElementById('mNoSP').value,
-        noMP: document.getElementById('mNoMP').value,
-        noHalal: document.getElementById('mNoHalal').value,
-        halalExp: document.getElementById('mHalalExp').value,
-        statusGMP: document.getElementById('mStatusGMP').value,
-        gmpExp: document.getElementById('mGmpExp').value,
-        dmf: document.getElementById('mDmf').value,
-        vma: document.getElementById('mVma').value,
-        complyObat: document.getElementById('mComplyObat').value,
-        complySuplemen: document.getElementById('mComplySuplemen').value
-      };
-      if (!payload.kode || !payload.nama || !payload.manufacture) return alert('Kode, Nama, dan Manufacture wajib diisi!');
-      try {
-        const msg = await callGasApi('saveMasterBahanBaku', { userObj: currentUser, payload });
-        alert(msg);
-        closeModal('modalMasterBB');
-        await loadDashboard();
-      } catch (e) { alert(e.message); }
-    }
+      async function submitMasterBB() {
+        const payload = {
+          oldIdMaster: document.getElementById("mOldId").value,
+          kode: document.getElementById("mKode").value,
+          nama: document.getElementById("mNama").value,
+          manufacture: document.getElementById("mManufacture").value,
+          jenis: document.getElementById("mJenis").value,
+          kategoriBahan: document.getElementById("mKategoriBahan").value,
+          pustaka: document.getElementById("mPustaka").value,
+          noSP: document.getElementById("mNoSP").value,
+          noMP: document.getElementById("mNoMP").value,
+          noHalal: document.getElementById("mNoHalal").value,
+          halalExp: document.getElementById("mHalalExp").value,
+          statusGMP: document.getElementById("mStatusGMP").value,
+          gmpExp: document.getElementById("mGmpExp").value,
+          dmf: document.getElementById("mDmf").value,
+          vma: document.getElementById("mVma").value,
+          complyObat: document.getElementById("mComplyObat").value,
+          complySuplemen: document.getElementById("mComplySuplemen").value,
+        };
+        if (!payload.kode || !payload.nama || !payload.manufacture)
+          return alert("Kode, Nama, dan Manufacture wajib diisi!");
+        try {
+          const msg = await callGasApi("saveMasterBahanBaku", {
+            userObj: currentUser,
+            payload,
+          });
+          alert(msg);
+          closeModal("modalMasterBB");
+          await loadDashboard();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
 
-    function exportBomCsv() {
-      const allowedCodes = new Set(getAccessibleProjectsForBom().map(p => p.kode));
-      const selectedProj = document.getElementById('filterBomProject').value;
-      let rows = appData.bomList.filter(b => allowedCodes.has(b.kodeProject));
-      if (selectedProj !== 'ALL') rows = rows.filter(b => b.kodeProject === selectedProj);
+      function exportBomCsv() {
+        const allowedCodes = new Set(
+          getAccessibleProjectsForBom().map((p) => p.kode),
+        );
+        const selectedProj = document.getElementById("filterBomProject").value;
+        let rows = appData.bomList.filter((b) =>
+          allowedCodes.has(b.kodeProject),
+        );
+        if (selectedProj !== "ALL")
+          rows = rows.filter((b) => b.kodeProject === selectedProj);
 
-      let csv = 'Kode_Project,Nama_Project,Kode_BB,Nama_Bahan_Baku,Status_BB,Kategori_Bahan,Manufacture,Fungsi,Status_Sampel,Status_Comply,Keterangan\n';
-      rows.forEach(r => {
-        csv += `"${r.kodeProject}","${r.namaProject}","${r.kodeBB}","${r.namaBB}","${r.jenisBB}","${r.kategoriBahan}","${r.manufacture}","${r.fungsi}","${r.statusSampel}","${r.statusComply}","${r.keterangan}"\n`;
-      });
+        let csv =
+          "Kode_Project,Nama_Project,Kode_BB,Nama_Bahan_Baku,Status_BB,Kategori_Bahan,Manufacture,Fungsi,Status_Sampel,Status_Comply,Keterangan\n";
+        rows.forEach((r) => {
+          csv += `"${r.kodeProject}","${r.namaProject}","${r.kodeBB}","${r.namaBB}","${r.jenisBB}","${r.kategoriBahan}","${r.manufacture}","${r.fungsi}","${r.statusSampel}","${r.statusComply}","${r.keterangan}"\n`;
+        });
 
-      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
-      const link = document.createElement('a');
-      link.href = URL.createObjectURL(blob);
-      link.download = `Compliance_Bahan_Baku_${selectedProj}.csv`;
-      link.click();
-    }
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const link = document.createElement("a");
+        link.href = URL.createObjectURL(blob);
+        link.download = `Compliance_Bahan_Baku_${selectedProj}.csv`;
+        link.click();
+      }
 
-    async function loadUsersAdmin() {
-      try {
-        const users = await callGasApi('getAllUsers', { requestingRole: currentUser.role }, false);
-        if (dtUsers) { dtUsers.destroy(); dtUsers = null; }
-        document.getElementById('usersTableBody').innerHTML = users.map(u => `
+      async function loadUsersAdmin() {
+        try {
+          const users = await callGasApi(
+            "getAllUsers",
+            { requestingRole: currentUser.role },
+            false,
+          );
+          if (dtUsers) {
+            dtUsers.destroy();
+            dtUsers = null;
+          }
+          document.getElementById("usersTableBody").innerHTML = users
+            .map(
+              (u) => `
           <tr>
             <td><strong>${u.username}</strong></td>
             <td>${u.nama}</td>
             <td><span class="badge bg-blue">${u.role}</span></td>
             <td>${u.tim}</td>
             <td>${u.email}</td>
-            <td><span class="badge ${u.status === 'Aktif' ? 'bg-green' : 'bg-red'}">${u.status}</span></td>
+            <td><span class="badge ${u.status === "Aktif" ? "bg-green" : "bg-red"}">${u.status}</span></td>
             <td><button class="btn btn-sm btn-outline" onclick='editUserModal(${JSON.stringify(u)})'>Edit</button></td>
           </tr>
-        `).join('');
-        dtUsers = $('#tblUsers').DataTable({ pageLength: 10 });
-      } catch (e) { console.error(e); }
-    }
+        `,
+            )
+            .join("");
+          dtUsers = $("#tblUsers").DataTable({ pageLength: 10 });
+        } catch (e) {
+          console.error(e);
+        }
+      }
 
-    function openUserModal() {
-      ['uUsername', 'uPassword', 'uNama', 'uEmail'].forEach(id => document.getElementById(id).value = '');
-      document.getElementById('uRole').value = 'SPV_FORMULASI';
-      document.getElementById('uTim').value = 'Postcom4';
-      document.getElementById('uStatus').value = 'Aktif';
-      document.getElementById('modalUserAdmin').style.display = 'flex';
-    }
+      function openUserModal() {
+        ["uUsername", "uPassword", "uNama", "uEmail"].forEach(
+          (id) => (document.getElementById(id).value = ""),
+        );
+        document.getElementById("uRole").value = "SPV_FORMULASI";
+        document.getElementById("uTim").value = "Postcom4";
+        document.getElementById("uStatus").value = "Aktif";
+        document.getElementById("modalUserAdmin").style.display = "flex";
+      }
 
-    function editUserModal(u) {
-      document.getElementById('uUsername').value = u.username;
-      document.getElementById('uPassword').value = u.password;
-      document.getElementById('uNama').value = u.nama;
-      document.getElementById('uRole').value = u.role;
-      document.getElementById('uTim').value = u.tim;
-      document.getElementById('uEmail').value = u.email;
-      document.getElementById('uStatus').value = u.status;
-      document.getElementById('modalUserAdmin').style.display = 'flex';
-    }
+      function editUserModal(u) {
+        document.getElementById("uUsername").value = u.username;
+        document.getElementById("uPassword").value = u.password;
+        document.getElementById("uNama").value = u.nama;
+        document.getElementById("uRole").value = u.role;
+        document.getElementById("uTim").value = u.tim;
+        document.getElementById("uEmail").value = u.email;
+        document.getElementById("uStatus").value = u.status;
+        document.getElementById("modalUserAdmin").style.display = "flex";
+      }
 
-    async function submitUserAdmin() {
-      const payload = {
-        username: document.getElementById('uUsername').value,
-        password: document.getElementById('uPassword').value,
-        nama: document.getElementById('uNama').value,
-        role: document.getElementById('uRole').value,
-        tim: document.getElementById('uTim').value,
-        email: document.getElementById('uEmail').value,
-        status: document.getElementById('uStatus').value
-      };
-      if (!payload.username || !payload.password || !payload.nama) return alert('Username, Password, dan Nama wajib diisi!');
-      try {
-        const msg = await callGasApi('saveUserByAdmin', { adminUser: currentUser, userData: payload });
-        alert(msg);
-        closeModal('modalUserAdmin');
-        await loadUsersAdmin();
-      } catch (e) { alert(e.message); }
-    }
-  </script>
-</body>
+      async function submitUserAdmin() {
+        const payload = {
+          username: document.getElementById("uUsername").value,
+          password: document.getElementById("uPassword").value,
+          nama: document.getElementById("uNama").value,
+          role: document.getElementById("uRole").value,
+          tim: document.getElementById("uTim").value,
+          email: document.getElementById("uEmail").value,
+          status: document.getElementById("uStatus").value,
+        };
+        if (!payload.username || !payload.password || !payload.nama)
+          return alert("Username, Password, dan Nama wajib diisi!");
+        try {
+          const msg = await callGasApi("saveUserByAdmin", {
+            adminUser: currentUser,
+            userData: payload,
+          });
+          alert(msg);
+          closeModal("modalUserAdmin");
+          await loadUsersAdmin();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
+    </script>
+  </body>
 </html>
