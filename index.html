@@ -25,6 +25,7 @@
         --primary-green: #166534;
         --accent-green: #16a34a;
         --accent-emerald: #10b981;
+        --erela-gold: #c69a5c;
         --bg-light: #f4f7f6;
         --card-bg: #ffffff;
         --text-main: #0f172a;
@@ -58,7 +59,7 @@
           ),
           radial-gradient(
             circle at 85% 85%,
-            rgba(16, 185, 129, 0.2),
+            rgba(198, 154, 92, 0.22),
             transparent 50%
           ),
           linear-gradient(135deg, #0b291b 0%, #123c28 55%, #092115 100%);
@@ -79,7 +80,7 @@
         border: 1px solid rgba(255, 255, 255, 0.15);
       }
       .login-left {
-        padding: 46px 46px;
+        padding: 44px 46px;
         display: flex;
         flex-direction: column;
         justify-content: center;
@@ -88,13 +89,15 @@
       .erela-brand-header {
         display: flex;
         align-items: center;
+        justify-content: space-between;
         gap: 14px;
-        margin-bottom: 26px;
+        margin-bottom: 24px;
       }
-      .erela-logo-badge {
-        display: inline-flex;
-        align-items: center;
-        gap: 10px;
+      .erela-logo-img-login {
+        height: 54px;
+        width: auto;
+        object-fit: contain;
+        display: block;
       }
       .dept-tag {
         font-size: 11px;
@@ -103,8 +106,9 @@
         letter-spacing: 0.8px;
         color: #15803d;
         background: #dcfce7;
-        padding: 4px 10px;
+        padding: 5px 12px;
         border-radius: 999px;
+        white-space: nowrap;
       }
       .login-left h2 {
         margin: 0 0 6px;
@@ -114,7 +118,7 @@
         letter-spacing: -0.4px;
       }
       .login-left p {
-        margin: 0 0 26px;
+        margin: 0 0 24px;
         color: #64748b;
         font-size: 13.5px;
         line-height: 1.5;
@@ -285,11 +289,18 @@
       }
       .topbar-logo-box {
         background: #ffffff;
-        padding: 5px 12px;
+        padding: 6px 14px;
         border-radius: 10px;
         display: flex;
         align-items: center;
+        justify-content: center;
         box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+      }
+      .erela-logo-img-topbar {
+        height: 34px;
+        width: auto;
+        object-fit: contain;
+        display: block;
       }
       .topbar h1 {
         margin: 0;
@@ -339,7 +350,7 @@
         font-weight: 700;
       }
       .container {
-        max-width: 1400px;
+        max-width: 1440px;
         margin: 22px auto;
         padding: 0 24px;
       }
@@ -629,51 +640,68 @@
       <div class="login-card">
         <div class="login-left">
           <div class="erela-brand-header">
-            <div class="erela-logo-badge">
-              <svg
-                width="118"
-                height="38"
-                viewBox="0 0 180 56"
-                fill="none"
-                xmlns="http://www.w3.org/2000/svg"
+            <!-- Memuat file logo-erela.png dari folder repositori GitHub, dengan fallback SVG emas resmi -->
+            <img
+              src="logo-erela.png"
+              alt="PT Erela — Anda Sehat Bersamanya"
+              class="erela-logo-img-login"
+              onerror="this.style.display='none'; document.getElementById('fallbackLogoLogin').style.display='block';"
+            />
+            <svg
+              id="fallbackLogoLogin"
+              style="display: none"
+              width="156"
+              height="52"
+              viewBox="0 0 240 80"
+              fill="none"
+              xmlns="http://www.w3.org/2000/svg"
+            >
+              <text
+                x="4"
+                y="45"
+                fill="#C69A5C"
+                font-family="Plus Jakarta Sans, Arial, sans-serif"
+                font-weight="800"
+                font-size="44"
+                letter-spacing="-1.5"
               >
-                <rect
-                  x="2"
-                  y="6"
-                  width="44"
-                  height="44"
-                  rx="12"
-                  fill="#15803d"
-                />
-                <path
-                  d="M14 28C14 21.3726 19.3726 16 26 16H34V22H26C22.6863 22 20 24.6863 20 28C20 31.3137 22.6863 34 26 34H34V40H26C19.3726 40 14 34.6274 14 28Z"
-                  fill="#ffffff"
-                />
-                <circle cx="31" cy="28" r="4" fill="#4ade80" />
-                <text
-                  x="54"
-                  y="33"
-                  fill="#0f3926"
-                  font-family="Plus Jakarta Sans, Arial, sans-serif"
-                  font-weight="800"
-                  font-size="27"
-                  letter-spacing="-0.8"
-                >
-                  erEla
-                </text>
-                <text
-                  x="55"
-                  y="46"
-                  fill="#16a34a"
-                  font-family="Plus Jakarta Sans, Arial, sans-serif"
-                  font-weight="600"
-                  font-size="9.5"
-                  letter-spacing="0.2"
-                >
-                  Anda Sehat Bersamanya
-                </text>
-              </svg>
-            </div>
+                er
+              </text>
+              <path
+                d="M68 8 H124 V44 L96 60 L68 44 Z"
+                stroke="#C69A5C"
+                stroke-width="6"
+                fill="none"
+              />
+              <path
+                d="M78 21 H114 M78 32 H110 M78 43 H114 M82 21 V45"
+                stroke="#C69A5C"
+                stroke-width="5.5"
+                stroke-linecap="round"
+              />
+              <text
+                x="134"
+                y="45"
+                fill="#C69A5C"
+                font-family="Plus Jakarta Sans, Arial, sans-serif"
+                font-weight="800"
+                font-size="44"
+                letter-spacing="-1.5"
+              >
+                la
+              </text>
+              <text
+                x="6"
+                y="72"
+                fill="#C69A5C"
+                font-family="Georgia, serif"
+                font-weight="700"
+                font-size="14.5"
+              >
+                Anda Sehat Bersamanya
+              </text>
+            </svg>
+
             <span class="dept-tag">R&D Postcom</span>
           </div>
 
@@ -853,37 +881,62 @@
       <div class="topbar">
         <div class="topbar-brand">
           <div class="topbar-logo-box">
+            <img
+              src="logo-erela.png"
+              alt="PT Erela"
+              class="erela-logo-img-topbar"
+              onerror="this.style.display='none'; document.getElementById('fallbackLogoTopbar').style.display='block';"
+            />
             <svg
-              width="86"
-              height="28"
-              viewBox="0 0 180 56"
+              id="fallbackLogoTopbar"
+              style="display: none"
+              width="96"
+              height="32"
+              viewBox="0 0 240 80"
               fill="none"
               xmlns="http://www.w3.org/2000/svg"
             >
-              <rect x="2" y="6" width="44" height="44" rx="12" fill="#15803d" />
-              <path
-                d="M14 28C14 21.3726 19.3726 16 26 16H34V22H26C22.6863 22 20 24.6863 20 28C20 31.3137 22.6863 34 26 34H34V40H26C19.3726 40 14 34.6274 14 28Z"
-                fill="#ffffff"
-              />
-              <circle cx="31" cy="28" r="4" fill="#4ade80" />
               <text
-                x="54"
-                y="34"
-                fill="#0f3926"
+                x="4"
+                y="45"
+                fill="#C69A5C"
                 font-family="Plus Jakarta Sans, Arial, sans-serif"
                 font-weight="800"
-                font-size="28"
-                letter-spacing="-0.8"
+                font-size="44"
+                letter-spacing="-1.5"
               >
-                erEla
+                er
+              </text>
+              <path
+                d="M68 8 H124 V44 L96 60 L68 44 Z"
+                stroke="#C69A5C"
+                stroke-width="6"
+                fill="none"
+              />
+              <path
+                d="M78 21 H114 M78 32 H110 M78 43 H114 M82 21 V45"
+                stroke="#C69A5C"
+                stroke-width="5.5"
+                stroke-linecap="round"
+              />
+              <text
+                x="134"
+                y="45"
+                fill="#C69A5C"
+                font-family="Plus Jakarta Sans, Arial, sans-serif"
+                font-weight="800"
+                font-size="44"
+                letter-spacing="-1.5"
+              >
+                la
               </text>
               <text
-                x="55"
-                y="47"
-                fill="#16a34a"
-                font-family="Plus Jakarta Sans, Arial, sans-serif"
-                font-weight="600"
-                font-size="9.5"
+                x="6"
+                y="72"
+                fill="#C69A5C"
+                font-family="Georgia, serif"
+                font-weight="700"
+                font-size="14.5"
               >
                 Anda Sehat Bersamanya
               </text>
@@ -1229,6 +1282,7 @@
                     <th>Kode, Nama &amp; Klasifikasi</th>
                     <th>Manufacture</th>
                     <th>Dokumen SP / MP</th>
+                    <th>VMA</th>
                     <th>Halal &amp; GMP Expiry</th>
                     <th>Status Comply</th>
                     <th>Aksi</th>
@@ -1519,7 +1573,12 @@
             <label>Dokumen DMF</label><input type="text" id="mDmf" />
           </div>
           <div class="form-group">
-            <label>Referensi VMA</label><input type="text" id="mVma" />
+            <label>Referensi / Status VMA</label
+            ><input
+              type="text"
+              id="mVma"
+              placeholder="misal: LV/S3/... atau Proses"
+            />
           </div>
           <div class="form-group">
             <label>Comply Kategori OBAT</label>
@@ -1624,7 +1683,7 @@
     <script>
       // ⚠️ GANTI URL DI BAWAH INI DENGAN WEB APP URL (/exec) DARI GOOGLE APPS SCRIPT ANDA
       const APPS_SCRIPT_URL =
-        "https://script.google.com/macros/s/AKfycbwxJUI2JOFYOqtHK2rcB65gFV7-cwkzW41TFNrvRMZlLbNVqQcUSYufxK1EN59oagTD/exec";
+        "https://script.google.com/macros/s/GANTI_DENGAN_DEPLOYMENT_ID_ANDA/exec";
 
       let currentUser = null;
       let appData = {
@@ -2029,6 +2088,7 @@
         dtBom = $("#tblBom").DataTable({ pageLength: 10, order: [] });
       }
 
+      // TAB 3: KATALOG MASTER BAHAN BAKU (TERMASUK KOLOM VMA_Ref)
       function renderMasterBBTable() {
         if (dtMaster) {
           dtMaster.destroy();
@@ -2076,6 +2136,15 @@
               )
               .join(" ");
 
+            const vmaVal = String(m.vma || "").trim();
+            let vmaHtml = `<span class="badge bg-gray">-</span>`;
+            if (vmaVal && vmaVal !== "-" && vmaVal.toUpperCase() !== "N/A") {
+              const isProses = vmaVal.toLowerCase().includes("proses");
+              vmaHtml = isProses
+                ? `<span class="badge bg-yellow">${vmaVal}</span>`
+                : `<span class="badge bg-green">${vmaVal}</span>`;
+            }
+
             const btnLabel =
               currentUser.role === "STAF_SOURCING_HALAL"
                 ? "Update Halal/Mutu"
@@ -2092,6 +2161,7 @@
           </td>
           <td><small>${m.manufacture}</small></td>
           <td><small>SP: ${m.noSP || "-"}<br>MP: ${m.noMP || "-"}</small></td>
+          <td><small>${vmaHtml}</small></td>
           <td>
             <small>Halal Exp: <b>${m.halalExp || "-"}</b><br>GMP: ${m.statusGMP} (${m.gmpExp || "-"})</small><br>
             ${expBadges}
