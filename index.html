@@ -19,6 +19,9 @@
     <script src="https://code.jquery.com/jquery-3.7.0.min.js"></script>
     <script src="https://cdn.datatables.net/1.13.6/js/jquery.dataTables.min.js"></script>
 
+    <!-- Konfigurasi URL API terpisah agar index.html bersih -->
+    <script src="config.js"></script>
+
     <style>
       :root {
         --primary-dark: #0f3926;
@@ -118,13 +121,13 @@
         letter-spacing: -0.4px;
       }
       .login-left p {
-        margin: 0 0 24px;
+        margin: 0 0 22px;
         color: #64748b;
         font-size: 13.5px;
         line-height: 1.5;
       }
       .pill-group {
-        margin-bottom: 18px;
+        margin-bottom: 16px;
         position: relative;
       }
       .pill-group label {
@@ -195,7 +198,7 @@
         transform: none;
       }
       .login-footer-note {
-        margin-top: 22px;
+        margin-top: 20px;
         font-size: 11.5px;
         color: #94a3b8;
         text-align: center;
@@ -545,6 +548,133 @@
         color: #475569;
       }
 
+      /* ================= SEARCHABLE MASTER BB COMBOBOX ================= */
+      .searchable-select-wrap {
+        position: relative;
+        width: 100%;
+      }
+      .searchable-dropdown-list {
+        display: none;
+        position: absolute;
+        top: calc(100% + 4px);
+        left: 0;
+        right: 0;
+        max-height: 240px;
+        overflow-y: auto;
+        background: #ffffff;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.16);
+        z-index: 1200;
+      }
+      .searchable-option-item {
+        padding: 9px 12px;
+        cursor: pointer;
+        border-bottom: 1px solid #f1f5f9;
+        font-size: 12.5px;
+        line-height: 1.4;
+      }
+      .searchable-option-item:last-child {
+        border-bottom: none;
+      }
+      .searchable-option-item:hover {
+        background: #f0fdf4;
+      }
+      .searchable-empty {
+        padding: 12px;
+        text-align: center;
+        color: #64748b;
+        font-size: 12.5px;
+      }
+
+      /* ================= SHIPMENT-STYLE ISSUE TIMELINE ================= */
+      .issue-timeline {
+        position: relative;
+        padding-left: 22px;
+        margin-top: 8px;
+        max-height: 250px;
+        overflow-y: auto;
+        border: 1px solid #e2e8f0;
+        border-radius: 10px;
+        padding-top: 12px;
+        padding-bottom: 12px;
+        padding-right: 14px;
+        background: #f8fafc;
+      }
+      .issue-timeline::before {
+        content: "";
+        position: absolute;
+        left: 29px;
+        top: 18px;
+        bottom: 18px;
+        width: 2px;
+        background: #cbd5e1;
+      }
+      .timeline-item {
+        position: relative;
+        padding-left: 22px;
+        margin-bottom: 14px;
+      }
+      .timeline-item:last-child {
+        margin-bottom: 0;
+      }
+      .timeline-dot {
+        position: absolute;
+        left: 2px;
+        top: 4px;
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+        background: #94a3b8;
+        border: 2px solid #ffffff;
+        box-shadow: 0 0 0 2px #cbd5e1;
+      }
+      .timeline-item.latest .timeline-dot {
+        background: #16a34a;
+        box-shadow: 0 0 0 3px #bbf7d0;
+      }
+      .timeline-meta {
+        font-size: 11px;
+        font-weight: 700;
+        color: #475569;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        flex-wrap: wrap;
+      }
+      .timeline-item.latest .timeline-meta {
+        color: #15803d;
+      }
+      .timeline-text {
+        font-size: 12.5px;
+        color: #1e293b;
+        margin-top: 3px;
+        line-height: 1.45;
+        background: #ffffff;
+        padding: 7px 10px;
+        border-radius: 8px;
+        border: 1px solid #e2e8f0;
+      }
+      .timeline-item.latest .timeline-text {
+        border-color: #86efac;
+        background: #f0fdf4;
+      }
+      .table-issue-preview {
+        max-width: 310px;
+      }
+      .table-issue-latest {
+        font-size: 12.5px;
+        color: #0f172a;
+        line-height: 1.4;
+      }
+      .table-issue-stamp {
+        font-size: 11px;
+        font-weight: 700;
+        color: #15803d;
+        display: block;
+        margin-bottom: 2px;
+      }
+
       /* DATATABLES OVERRIDES */
       table.dataTable thead th {
         background: #f8fafc;
@@ -590,10 +720,10 @@
       .modal-box {
         background: #ffffff;
         width: 100%;
-        max-width: 640px;
+        max-width: 680px;
         border-radius: 16px;
         padding: 24px 26px;
-        max-height: 90vh;
+        max-height: 92vh;
         overflow-y: auto;
         box-shadow: 0 25px 45px rgba(0, 0, 0, 0.28);
       }
@@ -640,7 +770,6 @@
       <div class="login-card">
         <div class="login-left">
           <div class="erela-brand-header">
-            <!-- Memuat file logo-erela.png dari folder repositori GitHub, dengan fallback SVG emas resmi -->
             <img
               src="logo-erela.png"
               alt="PT Erela — Anda Sehat Bersamanya"
@@ -867,9 +996,9 @@
                 color: #d1fae5;
               "
             >
-              Monitoring progres pengembangan formula, status bahan baku
-              (Existing/Baru &amp; API/Excipient), serta masa berlaku sertifikat
-              Halal &amp; GMP secara terpusat.
+              Monitoring progres pengembangan formula, riwayat kendala
+              berbasis timeline, serta masa berlaku sertifikat Halal &amp; GMP
+              secara terpusat.
             </p>
           </div>
         </div>
@@ -1130,6 +1259,12 @@
                   <option value="Postcom3">Postcom3</option>
                   <option value="Postcom4">Postcom4</option>
                 </select>
+                <select id="filterStatusProj" onchange="renderProjectsTable()">
+                  <option value="ALL">Semua Status Project</option>
+                  <option value="Aktif">Aktif</option>
+                  <option value="Hold">Hold</option>
+                  <option value="Drop">Drop</option>
+                </select>
                 <label
                   style="font-size: 13px; font-weight: 600; cursor: pointer"
                 >
@@ -1154,12 +1289,12 @@
               <table id="tblProjects" class="display" style="width: 100%">
                 <thead>
                   <tr>
-                    <th>Kode &amp; Nama Project</th>
+                    <th>Kode, Nama &amp; Status Project</th>
                     <th>Tim / PIC</th>
                     <th>Stage &amp; Progres</th>
                     <th>Target Pilot &amp; Leadtime</th>
                     <th>Kesiapan Bahan</th>
-                    <th>Kendala / Issue</th>
+                    <th>Update Kendala / Isu Terakhir</th>
                     <th>Aksi</th>
                   </tr>
                 </thead>
@@ -1380,6 +1515,14 @@
             </select>
           </div>
           <div class="form-group">
+            <label>Status Project *</label>
+            <select id="npStatusProject">
+              <option value="Aktif">Aktif</option>
+              <option value="Hold">Hold</option>
+              <option value="Drop">Drop</option>
+            </select>
+          </div>
+          <div class="form-group">
             <label>PIC Formulator *</label><input type="text" id="npPic" />
           </div>
           <div class="form-group">
@@ -1387,8 +1530,12 @@
             ><input type="date" id="npTargetPilot" />
           </div>
           <div class="form-group form-full">
-            <label>Catatan / Kendala Awal</label
-            ><textarea id="npKendala" rows="2"></textarea>
+            <label>Catatan / Kendala Awal (Otomatis Tercatat Timestamp)</label
+            ><textarea
+              id="npKendala"
+              rows="2"
+              placeholder="Contoh: Persiapan formula awal dan pemesanan sampel API..."
+            ></textarea>
           </div>
         </div>
         <div
@@ -1412,12 +1559,40 @@
       </div>
     </div>
 
-    <!-- MODAL UPDATE PROJECT -->
+    <!-- MODAL UPDATE PROJECT (EDIT KODE, NAMA, STATUS, STAGE, TIMELINE KENDALA) -->
     <div class="modal-backdrop" id="modalEditProject">
       <div class="modal-box">
-        <h3 style="margin-top: 0">Update Progres &amp; Kendala Project</h3>
-        <input type="hidden" id="epKode" />
-        <div class="form-grid">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h3 style="margin: 0" id="epModalTitle">
+            Tracking Progres &amp; Histori Kendala
+          </h3>
+          <span class="badge bg-blue" id="epKodeBadge">-</span>
+        </div>
+        <input type="hidden" id="epOldKode" />
+
+        <div class="form-grid" id="epEditFormSection">
+          <div class="form-group">
+            <label>Kode Project *</label>
+            <input type="text" id="epKode" />
+          </div>
+          <div class="form-group">
+            <label>Status Project *</label>
+            <select id="epStatusProject">
+              <option value="Aktif">Aktif</option>
+              <option value="Hold">Hold</option>
+              <option value="Drop">Drop</option>
+            </select>
+          </div>
+          <div class="form-group form-full">
+            <label>Nama Project / Produk *</label>
+            <input type="text" id="epNama" />
+          </div>
           <div class="form-group form-full">
             <label>Stage Development</label>
             <select id="epStage">
@@ -1440,10 +1615,31 @@
             ><input type="date" id="epTargetPilot" />
           </div>
           <div class="form-group form-full">
-            <label>Issue / Kendala Terkini</label
-            ><textarea id="epKendala" rows="3"></textarea>
+            <label
+              >+ Tambah Update Kendala / Progres Baru (Otomatis Dicatat Tanggal
+              &amp; Jam)</label
+            >
+            <textarea
+              id="epNewKendala"
+              rows="2"
+              placeholder="Ketik perkembangan terbaru atau kendala saat ini (riwayat lama tidak akan terhapus)..."
+            ></textarea>
           </div>
         </div>
+
+        <div style="margin-top: 16px">
+          <label
+            style="
+              display: block;
+              font-size: 12px;
+              font-weight: 700;
+              color: #334155;
+            "
+            >📦 Riwayat Tracking Kendala &amp; Progres (Terbaru di Atas)</label
+          >
+          <div class="issue-timeline" id="epTimelineContainer"></div>
+        </div>
+
         <div
           style="
             display: flex;
@@ -1456,16 +1652,20 @@
             class="btn btn-outline"
             onclick="closeModal('modalEditProject')"
           >
-            Batal
+            Tutup
           </button>
-          <button class="btn btn-primary" onclick="submitUpdateProject()">
-            Simpan Perubahan
+          <button
+            class="btn btn-primary"
+            id="btnSubmitUpdateProject"
+            onclick="submitUpdateProject()"
+          >
+            Simpan &amp; Catat Riwayat
           </button>
         </div>
       </div>
     </div>
 
-    <!-- MODAL ADD BAHAN BAKU KE PROJECT (BOM) -->
+    <!-- MODAL ADD BAHAN BAKU KE PROJECT (BOM DENGAN SEARCH AUTOCOMPLETE) -->
     <div class="modal-backdrop" id="modalAddBom">
       <div class="modal-box">
         <h3 style="margin-top: 0">+ Tambahkan Bahan Baku ke Project</h3>
@@ -1475,8 +1675,31 @@
             <select id="bomSelectProject"></select>
           </div>
           <div class="form-group form-full">
-            <label>Pilih Bahan Baku dari Master *</label>
-            <select id="bomSelectMasterBB"></select>
+            <label>Cari &amp; Pilih Bahan Baku dari Master *</label>
+            <div class="searchable-select-wrap" id="bomMasterSearchWrap">
+              <input
+                type="text"
+                id="bomSearchMasterInput"
+                placeholder="Ketik kode, nama bahan baku, atau pabrikan (misal: 5000B009 atau Betamethasone)..."
+                autocomplete="off"
+                onfocus="filterMasterBBOptions()"
+                oninput="filterMasterBBOptions()"
+              />
+              <input type="hidden" id="bomSelectMasterBB" />
+              <div
+                class="searchable-dropdown-list"
+                id="bomMasterDropdownList"
+              ></div>
+            </div>
+            <small
+              id="bomSelectedMasterInfo"
+              style="
+                display: block;
+                margin-top: 5px;
+                color: #15803d;
+                font-weight: 600;
+              "
+            ></small>
           </div>
           <div class="form-group form-full">
             <label>Status Ketersediaan Sampel</label>
@@ -1679,12 +1902,13 @@
       </div>
     </div>
 
-    <!-- ==================== JAVASCRIPT LOGIC (FETCH API KE APPS SCRIPT) ==================== -->
+    <!-- ==================== JAVASCRIPT LOGIC (FETCH API VIA config.js) ==================== -->
     <script>
-      // ⚠️ GANTI URL DI BAWAH INI DENGAN WEB APP URL (/exec) DARI GOOGLE APPS SCRIPT ANDA
+      // URL API diambil dari file terpisah config.js
       const APPS_SCRIPT_URL =
-        "https://script.google.com/macros/s/AKfycbylvweK48A2JLJP1fdGqqOdMIzUPP92cTHJSvzyGwzaePmbi6mHZlkvmNczXNQ19HPcug/exec";
-      
+        typeof APP_CONFIG !== "undefined" && APP_CONFIG.APPS_SCRIPT_URL
+          ? APP_CONFIG.APPS_SCRIPT_URL
+          : "";
 
       let currentUser = null;
       let appData = {
@@ -1710,6 +1934,11 @@
       }
 
       async function callApi(action, payload = {}, user = null, silent = false) {
+        if (!APPS_SCRIPT_URL) {
+          throw new Error(
+            "Konfigurasi server (config.js) belum dimuat. Hubungi Admin R&D.",
+          );
+        }
         if (!silent) setLoading(true);
         try {
           const response = await fetch(APPS_SCRIPT_URL, {
@@ -1728,6 +1957,67 @@
         } finally {
           if (!silent) setLoading(false);
         }
+      }
+
+      // ----------------------------------------------------
+      // HELPER: PARSER TIMELINE HISTORI KENDALA
+      // ----------------------------------------------------
+      function escapeHtml(str) {
+        return String(str || "")
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function parseIssueHistory(rawText, fallbackStamp = "") {
+        const text = String(rawText || "").trim();
+        if (!text || text === "-") return [];
+        const lines = text
+          .split(/\r?\n/)
+          .map((l) => l.trim())
+          .filter((l) => l && l !== "-");
+
+        return lines.map((line, idx) => {
+          const m = line.match(/^\[([^\]]+)\]\s*([^:]+):\s*(.*)$/);
+          if (m) {
+            return {
+              stamp: m[1].trim(),
+              actor: m[2].trim(),
+              message: m[3].trim(),
+              isLatest: idx === 0,
+            };
+          }
+          return {
+            stamp: idx === 0 && fallbackStamp ? fallbackStamp : "Catatan Awal",
+            actor: "Riwayat Sebelumnya",
+            message: line,
+            isLatest: idx === 0,
+          };
+        });
+      }
+
+      function renderIssueTimelineHtml(rawText, fallbackStamp = "") {
+        const items = parseIssueHistory(rawText, fallbackStamp);
+        if (items.length === 0) {
+          return `<div style="font-size:12.5px; color:#94a3b8; padding:6px;">Belum ada riwayat kendala/catatan untuk project ini.</div>`;
+        }
+        return items
+          .map(
+            (it) => `
+            <div class="timeline-item ${it.isLatest ? "latest" : ""}">
+              <span class="timeline-dot"></span>
+              <div class="timeline-meta">
+                <span>🕒 ${escapeHtml(it.stamp)}</span>
+                <span>•</span>
+                <span>${escapeHtml(it.actor)}</span>
+                ${it.isLatest ? '<span class="badge bg-green" style="font-size:10px; padding:1px 7px;">Terbaru</span>' : ""}
+              </div>
+              <div class="timeline-text">${escapeHtml(it.message)}</div>
+            </div>
+          `,
+          )
+          .join("");
       }
 
       // ----------------------------------------------------
@@ -1888,7 +2178,7 @@
       // ----------------------------------------------------
       async function loadDashboard() {
         try {
-          const data = await callApi("getDashboardData");
+          const data = await callApi("getDashboardData", {}, currentUser);
           appData = data;
           renderSpvBbNotification();
           renderExpiryNotification();
@@ -1953,7 +2243,8 @@
         document.getElementById("kpiCriticalProj").textContent =
           accessibleProjects.filter(
             (p) =>
-              p.warning.includes("CRITICAL") || p.warning.includes("OVERDUE"),
+              (p.statusProject || "Aktif") === "Aktif" &&
+              (p.warning.includes("CRITICAL") || p.warning.includes("OVERDUE")),
           ).length;
         document.getElementById("kpiTotalBom").textContent = relevantBom.length;
         document.getElementById("kpiNotComplyBom").textContent =
@@ -1967,10 +2258,16 @@
         }
 
         const timFilter = document.getElementById("filterTimProj").value;
+        const statusFilter = document.getElementById("filterStatusProj").value;
         const myOnly = document.getElementById("chkMyProjectsOnly").checked;
 
         let list = appData.projects;
         if (timFilter !== "ALL") list = list.filter((p) => p.tim === timFilter);
+        if (statusFilter !== "ALL") {
+          list = list.filter(
+            (p) => (p.statusProject || "Aktif") === statusFilter,
+          );
+        }
         if (myOnly && currentUser.role === "SPV_FORMULASI") {
           list = list.filter((p) => isProjectOwnedByCurrentSpv(p));
         }
@@ -1979,25 +2276,59 @@
 
         document.getElementById("projectsTableBody").innerHTML = list
           .map((p) => {
+            const stProj = p.statusProject || "Aktif";
+            let statusProjBadge = "bg-green";
+            if (stProj === "Hold") statusProjBadge = "bg-yellow";
+            else if (stProj === "Drop") statusProjBadge = "bg-red";
+
             let warnBadge = "bg-green";
-            if (p.warning.includes("OVERDUE") || p.warning.includes("CRITICAL"))
+            if (stProj === "Hold") warnBadge = "bg-yellow";
+            else if (
+              stProj === "Drop" ||
+              p.warning.includes("OVERDUE") ||
+              p.warning.includes("CRITICAL")
+            )
               warnBadge = "bg-red";
             else if (p.warning.includes("WARNING")) warnBadge = "bg-yellow";
 
+            const histItems = parseIssueHistory(p.kendala, p.lastUpdated);
+            let issueCellHtml = `<span style="color:#94a3b8;">-</span>`;
+            if (histItems.length > 0) {
+              const latest = histItems[0];
+              const countBadge =
+                histItems.length > 1
+                  ? `<span class="badge bg-purple" style="margin-top:4px; cursor:pointer;" onclick="openEditProjectModal('${p.kode}', true)">🕒 ${histItems.length} riwayat</span>`
+                  : "";
+              issueCellHtml = `
+                <div class="table-issue-preview">
+                  <span class="table-issue-stamp">🕒 ${escapeHtml(latest.stamp)} • ${escapeHtml(latest.actor)}</span>
+                  <div class="table-issue-latest">${escapeHtml(latest.message)}</div>
+                  ${countBadge}
+                </div>`;
+            }
+
             const actionHtml = canEdit
               ? `<div style="display:flex; gap:5px; flex-wrap:wrap;">
-                   <button class="btn btn-sm btn-primary" onclick="openEditProjectModal('${p.kode}')">Update</button>
+                   <button class="btn btn-sm btn-primary" onclick="openEditProjectModal('${p.kode}', false)">Update / Histori</button>
                    <button class="btn btn-sm btn-outline" onclick="jumpToProjectBom('${p.kode}')">Lihat Bahan</button>
+                   <button class="btn btn-sm btn-danger" onclick="removeProject('${p.kode}', '${escapeHtml(p.nama)}')">Hapus</button>
                  </div>`
-              : `<button class="btn btn-sm btn-outline" onclick="jumpToProjectBom('${p.kode}')">Lihat Bahan</button>`;
+              : `<div style="display:flex; gap:5px; flex-wrap:wrap;">
+                   <button class="btn btn-sm btn-outline" onclick="openEditProjectModal('${p.kode}', true)">📜 Histori (${histItems.length})</button>
+                   <button class="btn btn-sm btn-outline" onclick="jumpToProjectBom('${p.kode}')">Lihat Bahan</button>
+                 </div>`;
 
             return `<tr>
-          <td><strong>${p.kode}</strong><br>${p.nama} <span class="badge bg-blue">${p.kategori}</span></td>
-          <td>${p.tim}<br><small>PIC: <b>${p.pic}</b></small></td>
-          <td>${p.stage}<br><small>Progres: <b>${p.progress}%</b></small></td>
-          <td>${p.targetPilot || "-"}<br><span class="badge ${warnBadge}">${p.warning}</span></td>
+          <td>
+            <strong>${escapeHtml(p.kode)}</strong>
+            <span class="badge ${statusProjBadge}" style="margin-left:4px;">${escapeHtml(stProj)}</span><br>
+            ${escapeHtml(p.nama)} <span class="badge bg-blue">${escapeHtml(p.kategori)}</span>
+          </td>
+          <td>${escapeHtml(p.tim)}<br><small>PIC: <b>${escapeHtml(p.pic)}</b></small></td>
+          <td>${escapeHtml(p.stage)}<br><small>Progres: <b>${p.progress}%</b></small></td>
+          <td>${p.targetPilot || "-"}<br><span class="badge ${warnBadge}">${escapeHtml(p.warning)}</span></td>
           <td><span class="badge bg-green">Comply: ${p.bahanComply}</span> <span class="badge bg-red">Not: ${p.bahanNotComply}</span></td>
-          <td><small>${p.kendala || "-"}</small></td>
+          <td>${issueCellHtml}</td>
           <td>${actionHtml}</td>
         </tr>`;
           })
@@ -2239,9 +2570,11 @@
 
       async function sendManualAlertToSpv() {
         try {
-          const msg = await callApi("notifySpvBahanBaku", {
-            triggerSource: `Manual oleh ${currentUser.nama}`,
-          });
+          const msg = await callApi(
+            "notifySpvBahanBaku",
+            { triggerSource: `Manual oleh ${currentUser.nama}` },
+            currentUser,
+          );
           alert(msg);
         } catch (e) {
           alert(e.message);
@@ -2250,9 +2583,11 @@
 
       async function sendManualExpiryAlert() {
         try {
-          const msg = await callApi("notifyDocumentExpiry", {
-            triggerSource: `Manual oleh ${currentUser.nama}`,
-          });
+          const msg = await callApi(
+            "notifyDocumentExpiry",
+            { triggerSource: `Manual oleh ${currentUser.nama}` },
+            currentUser,
+          );
           alert(msg);
         } catch (e) {
           alert(e.message);
@@ -2286,6 +2621,8 @@
       function openNewProjectModal() {
         document.getElementById("npKode").value = "";
         document.getElementById("npNama").value = "";
+        document.getElementById("npKendala").value = "";
+        document.getElementById("npStatusProject").value = "Aktif";
         document.getElementById("npPic").value =
           currentUser.role === "SPV_FORMULASI" ? currentUser.nama : "";
         if (currentUser.tim === "Postcom3" || currentUser.tim === "Postcom4") {
@@ -2300,6 +2637,7 @@
           tim: document.getElementById("npTim").value,
           namaProject: document.getElementById("npNama").value,
           kategori: document.getElementById("npKategori").value,
+          statusProject: document.getElementById("npStatusProject").value,
           pic: document.getElementById("npPic").value,
           targetPilot: document.getElementById("npTargetPilot").value,
           kendala: document.getElementById("npKendala").value,
@@ -2316,25 +2654,55 @@
         }
       }
 
-      function openEditProjectModal(kode) {
+      function openEditProjectModal(kode, readOnly = false) {
         const p = appData.projects.find((x) => x.kode === kode);
         if (!p) return;
+
+        document.getElementById("epOldKode").value = p.kode;
         document.getElementById("epKode").value = p.kode;
+        document.getElementById("epNama").value = p.nama;
+        document.getElementById("epStatusProject").value =
+          p.statusProject || "Aktif";
+
+        document.getElementById("epKodeBadge").textContent =
+          `${p.kode} • ${p.statusProject || "Aktif"}`;
+        document.getElementById("epModalTitle").textContent = readOnly
+          ? "📜 Riwayat Tracking Kendala Project"
+          : "Update Project & Catat Kendala Baru";
+
         document.getElementById("epStage").value = p.stage;
         document.getElementById("epPic").value = p.pic;
         document.getElementById("epTargetPilot").value = p.targetPilot;
-        document.getElementById("epKendala").value = p.kendala;
+        document.getElementById("epNewKendala").value = "";
+
+        document.getElementById("epTimelineContainer").innerHTML =
+          renderIssueTimelineHtml(p.kendala, p.lastUpdated);
+
+        const canEdit =
+          !readOnly && ["ADMIN", "SPV_FORMULASI"].includes(currentUser.role);
+        document.getElementById("epEditFormSection").style.display = canEdit
+          ? "grid"
+          : "none";
+        document.getElementById("btnSubmitUpdateProject").style.display =
+          canEdit ? "inline-flex" : "none";
+
         document.getElementById("modalEditProject").style.display = "flex";
       }
 
       async function submitUpdateProject() {
         const payload = {
+          oldKodeProject: document.getElementById("epOldKode").value,
           kodeProject: document.getElementById("epKode").value,
+          namaProject: document.getElementById("epNama").value,
+          statusProject: document.getElementById("epStatusProject").value,
           stage: document.getElementById("epStage").value,
           pic: document.getElementById("epPic").value,
           targetPilot: document.getElementById("epTargetPilot").value,
-          kendala: document.getElementById("epKendala").value,
+          newKendala: document.getElementById("epNewKendala").value,
         };
+        if (!payload.kodeProject || !payload.namaProject) {
+          return alert("Kode Project dan Nama Project wajib diisi!");
+        }
         try {
           const msg = await callApi(
             "updateProjectProgressAndIssue",
@@ -2349,6 +2717,30 @@
         }
       }
 
+      async function removeProject(kodeProject, namaProject) {
+        if (
+          !confirm(
+            `Yakin ingin menghapus project "${kodeProject} - ${namaProject}"?\nSeluruh daftar bahan baku (BOM) di dalam project ini juga akan dihapus.`,
+          )
+        ) {
+          return;
+        }
+        try {
+          const msg = await callApi(
+            "deleteProject",
+            { kodeProject },
+            currentUser,
+          );
+          alert(msg);
+          loadDashboard();
+        } catch (e) {
+          alert(e.message);
+        }
+      }
+
+      // ----------------------------------------------------
+      // MODAL ADD BOM (SEARCHABLE AUTOCOMPLETE MASTER BB)
+      // ----------------------------------------------------
       function openAddBomModal() {
         const accessibleProjects = getAccessibleProjectsForBom();
         if (accessibleProjects.length === 0) {
@@ -2362,15 +2754,75 @@
           document.getElementById("bomSelectProject").value = activeFilterProj;
         }
 
-        document.getElementById("bomSelectMasterBB").innerHTML =
-          appData.masterBB
-            .map(
-              (m) =>
-                `<option value="${m.idMaster}">${m.kode} - ${m.nama} [${m.jenis} | ${m.kategoriBahan}] (${m.manufacture})</option>`,
-            )
-            .join("");
+        document.getElementById("bomSearchMasterInput").value = "";
+        document.getElementById("bomSelectMasterBB").value = "";
+        document.getElementById("bomSelectedMasterInfo").textContent = "";
+        document.getElementById("bomMasterDropdownList").style.display = "none";
+
         document.getElementById("modalAddBom").style.display = "flex";
+        setTimeout(() => {
+          document.getElementById("bomSearchMasterInput").focus();
+        }, 50);
       }
+
+      function filterMasterBBOptions() {
+        const keyword = document
+          .getElementById("bomSearchMasterInput")
+          .value.trim()
+          .toLowerCase();
+        const dropdown = document.getElementById("bomMasterDropdownList");
+
+        document.getElementById("bomSelectMasterBB").value = "";
+        document.getElementById("bomSelectedMasterInfo").textContent = "";
+
+        const matches = appData.masterBB
+          .filter((m) => {
+            if (!keyword) return true;
+            const hay =
+              `${m.kode} ${m.nama} ${m.manufacture} ${m.jenis} ${m.kategoriBahan}`.toLowerCase();
+            return hay.includes(keyword);
+          })
+          .slice(0, 50);
+
+        if (matches.length === 0) {
+          dropdown.innerHTML = `<div class="searchable-empty">Bahan baku tidak ditemukan. Cek tab Katalog Master BB.</div>`;
+        } else {
+          dropdown.innerHTML = matches
+            .map((m) => {
+              const complyBadge =
+                m.complyObat === "Comply" || m.complySuplemen === "Comply"
+                  ? `<span class="badge bg-green" style="font-size:10px;">Obat: ${m.complyObat} | Sup: ${m.complySuplemen}</span>`
+                  : `<span class="badge bg-red" style="font-size:10px;">Not Comply</span>`;
+              return `
+                <div class="searchable-option-item" onclick="selectMasterBBForBom('${escapeHtml(m.idMaster)}')">
+                  <div><strong>${escapeHtml(m.kode)}</strong> - ${escapeHtml(m.nama)} <span class="badge bg-blue" style="font-size:10px;">${escapeHtml(m.kategoriBahan)}</span> ${complyBadge}</div>
+                  <div style="color:#64748b; font-size:11.5px; margin-top:2px;">Pabrikan: ${escapeHtml(m.manufacture)} (${escapeHtml(m.jenis)})</div>
+                </div>
+              `;
+            })
+            .join("");
+        }
+        dropdown.style.display = "block";
+      }
+
+      function selectMasterBBForBom(idMaster) {
+        const m = appData.masterBB.find((x) => x.idMaster === idMaster);
+        if (!m) return;
+        document.getElementById("bomSelectMasterBB").value = m.idMaster;
+        document.getElementById("bomSearchMasterInput").value =
+          `${m.kode} - ${m.nama} (${m.manufacture})`;
+        document.getElementById("bomSelectedMasterInfo").textContent =
+          `✓ Terpilih: ${m.kode} | ${m.nama} [${m.jenis} - ${m.kategoriBahan}]`;
+        document.getElementById("bomMasterDropdownList").style.display = "none";
+      }
+
+      document.addEventListener("click", function (e) {
+        const wrap = document.getElementById("bomMasterSearchWrap");
+        const dropdown = document.getElementById("bomMasterDropdownList");
+        if (wrap && dropdown && !wrap.contains(e.target)) {
+          dropdown.style.display = "none";
+        }
+      });
 
       async function submitAddBom() {
         const payload = {
@@ -2378,8 +2830,12 @@
           idMasterBB: document.getElementById("bomSelectMasterBB").value,
           statusSampel: document.getElementById("bomSampel").value,
         };
-        if (!payload.kodeProject || !payload.idMasterBB)
-          return alert("Pilih Project dan Bahan Baku terlebih dahulu.");
+        if (!payload.kodeProject)
+          return alert("Pilih Project terlebih dahulu.");
+        if (!payload.idMasterBB)
+          return alert(
+            "Silakan ketik lalu klik salah satu Bahan Baku dari daftar saran.",
+          );
         try {
           const msg = await callApi(
             "addMaterialToProjectWeb",
