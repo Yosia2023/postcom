@@ -499,6 +499,13 @@
       .btn-success:hover {
         background: #0f766e;
       }
+      .btn-warning {
+        background: #d97706;
+        color: #ffffff;
+      }
+      .btn-warning:hover {
+        background: #b45309;
+      }
       .btn-danger {
         background: #dc2626;
         color: #ffffff;
@@ -585,6 +592,18 @@
         text-align: center;
         color: #64748b;
         font-size: 12.5px;
+      }
+
+      /* ================= MULTI-SOURCE HIGHLIGHT BOX ================= */
+      .multi-source-panel {
+        grid-column: 1 / -1;
+        background: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 10px;
+        padding: 12px 14px;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
       }
 
       /* ================= SHIPMENT-STYLE ISSUE TIMELINE ================= */
@@ -720,7 +739,7 @@
       .modal-box {
         background: #ffffff;
         width: 100%;
-        max-width: 680px;
+        max-width: 720px;
         border-radius: 16px;
         padding: 24px 26px;
         max-height: 92vh;
@@ -748,8 +767,18 @@
       .form-group textarea {
         width: 100%;
       }
+      .section-divider {
+        grid-column: 1 / -1;
+        font-size: 12px;
+        font-weight: 800;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        color: #15803d;
+        border-bottom: 1px solid #dcfce7;
+        padding-bottom: 4px;
+        margin-top: 6px;
+      }
 
-      /* ROLE NOTICE CHIP */
       .spv-scope-badge {
         display: none;
         background: #ecfdf5;
@@ -765,7 +794,7 @@
   <body>
     <div id="loadingToast">⏳ Menyinkronkan data dengan server...</div>
 
-    <!-- ==================== 1. HALAMAN LOGIN (PT ERELA) ==================== -->
+    <!-- ==================== 1. HALAMAN LOGIN ==================== -->
     <div id="loginScreen">
       <div class="login-card">
         <div class="login-left">
@@ -979,8 +1008,8 @@
           </svg>
 
           <div class="right-top-pills">
-            <span class="glass-chip">✓ GMP &amp; Halal Comply Ready</span>
-            <span class="glass-chip">✓ Postcom 3 &amp; 4</span>
+            <span class="glass-chip">✓ Halal, GMP &amp; DMF Ready</span>
+            <span class="glass-chip">✓ Multi-Source Tracking</span>
           </div>
 
           <div class="scenery-caption">
@@ -996,9 +1025,8 @@
                 color: #d1fae5;
               "
             >
-              Monitoring progres pengembangan formula, riwayat kendala
-              berbasis timeline, serta masa berlaku sertifikat Halal &amp; GMP
-              secara terpusat.
+              Monitoring progres pengembangan formula, pemasok &amp; distributor
+              multi-source, serta masa berlaku sertifikat Halal, GMP &amp; DMF.
             </p>
           </div>
         </div>
@@ -1115,6 +1143,14 @@
         </div>
         <div
           class="nav-tab"
+          id="navAdminSettings"
+          style="display: none"
+          onclick="switchTab('tabSettings', this)"
+        >
+          ⚙️ Admin: Pengaturan Pengingat
+        </div>
+        <div
+          class="nav-tab"
           id="navActivityLog"
           style="display: none"
           onclick="switchTab('tabActivityLog', this)"
@@ -1175,7 +1211,7 @@
           </div>
         </div>
 
-        <!-- BANNER NOTIFIKASI EXPIRY HALAL & GMP -->
+        <!-- BANNER NOTIFIKASI EXPIRY HALAL, GMP & DMF -->
         <div
           id="expiryAlertBanner"
           style="
@@ -1199,21 +1235,27 @@
             "
           >
             <div>
-              <strong
-                >🚨 Peringatan Masa Berlaku Dokumen Halal &amp; Jaminan Mutu
-                (GMP)!</strong
+              <strong id="expiryAlertTitle"
+                >🚨 Peringatan Masa Berlaku Dokumen Halal, GMP &amp;
+                DMF!</strong
               >
               <div
                 id="expiryAlertText"
                 style="font-size: 13px; margin-top: 4px"
               ></div>
             </div>
-            <div style="display: flex; gap: 8px">
+            <div style="display: flex; gap: 8px; flex-wrap: wrap">
+              <button
+                class="btn btn-sm btn-warning"
+                onclick="openExpiryPopupModal()"
+              >
+                👁️ Lihat Detail Pemasok &amp; Distributor
+              </button>
               <button
                 class="btn btn-sm btn-danger"
                 onclick="goToExpiringMaster()"
               >
-                Cek Dokumen Expired/H-90
+                Filter di Master BB
               </button>
               <button
                 class="btn btn-sm btn-outline"
@@ -1352,23 +1394,28 @@
           </div>
         </div>
 
-        <!-- ================= TAB 3: KATALOG MASTER BAHAN BAKU ================= -->
+        <!-- ================= TAB 3: KATALOG MASTER BAHAN BAKU (SERVER-SIDE) ================= -->
         <div id="tabMasterBB" class="tab-panel" style="display: none">
           <div class="card">
             <div class="toolbar">
               <div class="filter-row">
-                <select id="filterMasterJenis" onchange="renderMasterBBTable()">
+                <select id="filterMasterJenis" onchange="reloadMasterBBTable()">
                   <option value="ALL">Existing &amp; Baru</option>
                   <option value="Existing">Existing</option>
                   <option value="Baru">Baru</option>
                 </select>
                 <select
                   id="filterMasterKategori"
-                  onchange="renderMasterBBTable()"
+                  onchange="reloadMasterBBTable()"
                 >
                   <option value="ALL">API &amp; Excipient</option>
                   <option value="API">API (Zat Aktif)</option>
                   <option value="Excipient">Excipient</option>
+                </select>
+                <select id="filterMasterSource" onchange="reloadMasterBBTable()">
+                  <option value="ALL">Single &amp; Multi Source</option>
+                  <option value="Single Source">Single Source</option>
+                  <option value="Multi Source">Multi Source</option>
                 </select>
                 <label
                   style="
@@ -1381,7 +1428,7 @@
                   <input
                     type="checkbox"
                     id="chkOnlyUnreviewed"
-                    onchange="renderMasterBBTable()"
+                    onchange="reloadMasterBBTable()"
                   />
                   Belum Direview
                 </label>
@@ -1396,9 +1443,9 @@
                   <input
                     type="checkbox"
                     id="chkOnlyExpiring"
-                    onchange="renderMasterBBTable()"
+                    onchange="reloadMasterBBTable()"
                   />
-                  Halal/GMP Expired/H-90
+                  Halal/GMP/DMF Expired
                 </label>
               </div>
               <button
@@ -1415,15 +1462,14 @@
                 <thead>
                   <tr>
                     <th>Kode, Nama &amp; Klasifikasi</th>
-                    <th>Manufacture</th>
-                    <th>Dokumen SP / MP</th>
-                    <th>VMA</th>
-                    <th>Halal &amp; GMP Expiry</th>
+                    <th>Source, Pemasok &amp; Distributor</th>
+                    <th>Dokumen SP / MP / VMA</th>
+                    <th>Halal, GMP &amp; DMF Expiry</th>
                     <th>Status Comply</th>
                     <th>Aksi</th>
                   </tr>
                 </thead>
-                <tbody id="masterBBTableBody"></tbody>
+                <tbody></tbody>
               </table>
             </div>
           </div>
@@ -1457,7 +1503,59 @@
           </div>
         </div>
 
-        <!-- ================= TAB 5: ACTIVITY LOG ================= -->
+        <!-- ================= TAB 5: ADMIN PENGATURAN PENGINGAT ================= -->
+        <div id="tabSettings" class="tab-panel" style="display: none">
+          <div class="card" style="max-width: 720px">
+            <h3 style="margin-top: 0">
+              ⚙️ Pengaturan Waktu Pengingat &amp; Keterlambatan (Admin)
+            </h3>
+            <p style="font-size: 13px; color: #64748b">
+              Atur ambang batas hari peringatan sebelum dokumen kedaluwarsa
+              (Halal, GMP, DMF) dan batas peringatan jadwal Pilot Project.
+            </p>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>Batas Pengingat Dokumen (Halal, GMP &amp; DMF)</label>
+                <select id="setDocExpiryDays">
+                  <option value="15">15 Hari Sebelum Expired (H-15)</option>
+                  <option value="30">30 Hari Sebelum Expired (H-30)</option>
+                  <option value="60">60 Hari Sebelum Expired (H-60)</option>
+                  <option value="90">90 Hari Sebelum Expired (H-90)</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>Batas Warning Target Pilot Project</label>
+                <select id="setPilotWarningDays">
+                  <option value="15">15 Hari Sebelum Pilot (H-15)</option>
+                  <option value="30">30 Hari Sebelum Pilot (H-30)</option>
+                  <option value="60">60 Hari Sebelum Pilot (H-60)</option>
+                  <option value="90">90 Hari Sebelum Pilot (H-90)</option>
+                </select>
+              </div>
+              <div class="form-group form-full">
+                <label>Batas Critical / Terlambat Target Pilot Project</label>
+                <select id="setPilotCriticalDays">
+                  <option value="15">15 Hari Sebelum Pilot (H-15)</option>
+                  <option value="30">30 Hari Sebelum Pilot (H-30)</option>
+                  <option value="60">60 Hari Sebelum Pilot (H-60)</option>
+                </select>
+              </div>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: flex-end;
+                margin-top: 18px;
+              "
+            >
+              <button class="btn btn-primary" onclick="submitSystemSettings()">
+                💾 Simpan Pengaturan Waktu
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ================= TAB 6: ACTIVITY LOG ================= -->
         <div id="tabActivityLog" class="tab-panel" style="display: none">
           <div class="card">
             <div class="toolbar">
@@ -1486,6 +1584,79 @@
     </div>
 
     <!-- ==================== MODALS ==================== -->
+    <!-- POPUP DETAIL DOKUMEN EXPIRED / MENDEKATI EXPIRY (HALAL, GMP, DMF + PEMASOK & DISTRIBUTOR) -->
+    <div class="modal-backdrop" id="modalExpiryPopup">
+      <div class="modal-box" style="max-width: 860px">
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+          "
+        >
+          <h3 style="margin: 0; color: #991b1b" id="expiryPopupTitle">
+            🚨 Daftar Dokumen Expired / Mendekati Expired
+          </h3>
+          <button
+            class="btn btn-sm btn-outline"
+            onclick="closeModal('modalExpiryPopup')"
+          >
+            ✕
+          </button>
+        </div>
+        <p style="font-size: 12.5px; color: #475569; margin: 8px 0 14px">
+          Menampilkan detail bahan baku, jenis sumber (Single/Multi Source),
+          <strong>Pemasok</strong>, dan <strong>Distributor</strong> yang
+          memerlukan pembaruan dokumen Halal, GMP, atau DMF:
+        </p>
+        <div
+          style="
+            max-height: 400px;
+            overflow-y: auto;
+            border: 1px solid #e2e8f0;
+            border-radius: 10px;
+          "
+        >
+          <table
+            style="width: 100%; border-collapse: collapse; font-size: 12.5px"
+          >
+            <thead>
+              <tr style="background: #fef2f2; text-align: left">
+                <th style="padding: 10px; border-bottom: 1px solid #fecaca">
+                  Kode &amp; Bahan Baku
+                </th>
+                <th style="padding: 10px; border-bottom: 1px solid #fecaca">
+                  Source / Pemasok / Distributor
+                </th>
+                <th style="padding: 10px; border-bottom: 1px solid #fecaca">
+                  Dokumen &amp; Status
+                </th>
+                <th style="padding: 10px; border-bottom: 1px solid #fecaca">
+                  Aksi
+                </th>
+              </tr>
+            </thead>
+            <tbody id="expiryPopupTableBody"></tbody>
+          </table>
+        </div>
+        <div
+          style="
+            display: flex;
+            justify-content: flex-end;
+            gap: 8px;
+            margin-top: 16px;
+          "
+        >
+          <button
+            class="btn btn-outline"
+            onclick="closeModal('modalExpiryPopup')"
+          >
+            Tutup
+          </button>
+        </div>
+      </div>
+    </div>
+
     <!-- MODAL ADD PROJECT -->
     <div class="modal-backdrop" id="modalNewProject">
       <div class="modal-box">
@@ -1559,7 +1730,7 @@
       </div>
     </div>
 
-    <!-- MODAL UPDATE PROJECT (EDIT KODE, NAMA, STATUS, STAGE, TIMELINE KENDALA) -->
+    <!-- MODAL UPDATE PROJECT -->
     <div class="modal-backdrop" id="modalEditProject">
       <div class="modal-box">
         <div
@@ -1622,7 +1793,7 @@
             <textarea
               id="epNewKendala"
               rows="2"
-              placeholder="Ketik perkembangan terbaru atau kendala saat ini (riwayat lama tidak akan terhapus)..."
+              placeholder="Ketik perkembangan terbaru atau kendala saat ini..."
             ></textarea>
           </div>
         </div>
@@ -1665,7 +1836,7 @@
       </div>
     </div>
 
-    <!-- MODAL ADD BAHAN BAKU KE PROJECT (BOM DENGAN SEARCH AUTOCOMPLETE) -->
+    <!-- MODAL ADD BAHAN BAKU KE PROJECT (BOM DENGAN SERVER-SIDE SEARCH) -->
     <div class="modal-backdrop" id="modalAddBom">
       <div class="modal-box">
         <h3 style="margin-top: 0">+ Tambahkan Bahan Baku ke Project</h3>
@@ -1680,10 +1851,10 @@
               <input
                 type="text"
                 id="bomSearchMasterInput"
-                placeholder="Ketik kode, nama bahan baku, atau pabrikan (misal: 5000B009 atau Betamethasone)..."
+                placeholder="Ketik kode, nama bahan baku, pemasok, atau distributor..."
                 autocomplete="off"
-                onfocus="filterMasterBBOptions()"
-                oninput="filterMasterBBOptions()"
+                onfocus="debouncedSearchMasterBB()"
+                oninput="debouncedSearchMasterBB()"
               />
               <input type="hidden" id="bomSelectMasterBB" />
               <div
@@ -1730,14 +1901,82 @@
       </div>
     </div>
 
-    <!-- MODAL ADD / EDIT MASTER BAHAN BAKU & COMPLIANCE -->
+    <!-- MODAL ADD / EDIT MASTER BAHAN BAKU (MULTI-SOURCE, DMF ISSUE/EXPIRY & PEMBARUAN DOKUMEN) -->
     <div class="modal-backdrop" id="modalMasterBB">
       <div class="modal-box">
-        <h3 style="margin-top: 0" id="modalMasterTitle">
-          Form Master Bahan Baku &amp; Compliance
-        </h3>
+        <div
+          style="
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+          "
+        >
+          <h3 style="margin: 0" id="modalMasterTitle">
+            Form Master Bahan Baku &amp; Compliance
+          </h3>
+          <button
+            type="button"
+            class="btn btn-sm btn-warning"
+            id="btnQuickRenewDoc"
+            style="display: none"
+            onclick="toggleRenewalBox()"
+          >
+            🔄 Pembaruan Dokumen (DMF / GMP / Halal)
+          </button>
+        </div>
+
+        <!-- PANEL PEMBARUAN DOKUMEN CEPAT -->
+        <div
+          id="renewalDocBox"
+          style="
+            display: none;
+            background: #fffbeb;
+            border: 1px solid #fcd34d;
+            border-radius: 10px;
+            padding: 12px 14px;
+            margin-top: 12px;
+          "
+        >
+          <strong style="font-size: 12.5px; color: #92400e; display: block"
+            >🔄 Pembaruan Masa Berlaku Dokumen</strong
+          >
+          <div class="form-grid" style="margin-top: 8px">
+            <div class="form-group">
+              <label>Pilih Dokumen yang Diperbarui</label>
+              <select id="renewDocType">
+                <option value="DMF">Dokumen DMF</option>
+                <option value="GMP">Sertifikat GMP</option>
+                <option value="HALAL">Sertifikat Halal</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Tanggal Terbit Baru (Khusus DMF)</label>
+              <input type="date" id="renewNewIssueDate" />
+            </div>
+            <div class="form-group">
+              <label>Tanggal Expired / Berlaku Baru *</label>
+              <input type="date" id="renewNewExpDate" />
+            </div>
+            <div class="form-group" style="display: flex; align-items: flex-end">
+              <button
+                type="button"
+                class="btn btn-sm btn-success"
+                style="width: 100%; justify-content: center"
+                onclick="applyDocumentRenewal()"
+              >
+                ✓ Terapkan Pembaruan ke Form
+              </button>
+            </div>
+          </div>
+        </div>
+
         <input type="hidden" id="mOldId" />
+        <input type="hidden" id="mRenewalNote" />
+
         <div class="form-grid">
+          <div class="section-divider">1. Identitas &amp; Sumber Bahan (Single / Multi Source)</div>
           <div class="form-group">
             <label>Kode Bahan Baku *</label
             ><input type="text" id="mKode" placeholder="5000G001" />
@@ -1745,10 +1984,38 @@
           <div class="form-group">
             <label>Nama Bahan Baku *</label><input type="text" id="mNama" />
           </div>
-          <div class="form-group form-full">
-            <label>Manufacture (Pabrikan) *</label
+          <div class="form-group">
+            <label>Manufacture Utama (Pabrikan) *</label
             ><input type="text" id="mManufacture" />
           </div>
+          <div class="form-group">
+            <label>Tipe Sumber (Source) *</label>
+            <select id="mSourceType" onchange="toggleMultiSourceFields()">
+              <option value="Single Source">Single Source</option>
+              <option value="Multi Source">Multi Source</option>
+            </select>
+          </div>
+
+          <!-- PANEL PEMASOK & DISTRIBUTOR (WAJIB UNTUK MULTI SOURCE) -->
+          <div class="multi-source-panel" id="multiSourceFieldsWrap">
+            <div class="form-group">
+              <label id="lblPemasok">Pemasok / Principal</label>
+              <input
+                type="text"
+                id="mPemasok"
+                placeholder="Nama pemasok / manufacturer sumber"
+              />
+            </div>
+            <div class="form-group">
+              <label id="lblDistributor">Distributor</label>
+              <input
+                type="text"
+                id="mDistributor"
+                placeholder="Nama distributor lokal / importir"
+              />
+            </div>
+          </div>
+
           <div class="form-group">
             <label>Status Bahan *</label>
             <select id="mJenis">
@@ -1763,6 +2030,8 @@
               <option value="Excipient">Excipient</option>
             </select>
           </div>
+
+          <div class="section-divider">2. Dokumen Regulasi (SP, MP, VMA)</div>
           <div class="form-group">
             <label>Pustaka / Referensi</label
             ><input type="text" id="mPustaka" placeholder="FI VI / USP" />
@@ -1773,6 +2042,16 @@
           <div class="form-group">
             <label>No MP Bahan Baku</label><input type="text" id="mNoMP" />
           </div>
+          <div class="form-group">
+            <label>Referensi / Status VMA</label
+            ><input
+              type="text"
+              id="mVma"
+              placeholder="misal: LV/S3/... atau Non VMA"
+            />
+          </div>
+
+          <div class="section-divider">3. Dokumen Halal, GMP &amp; DMF</div>
           <div class="form-group">
             <label>No Sertifikat Halal</label
             ><input type="text" id="mNoHalal" />
@@ -1792,17 +2071,24 @@
           <div class="form-group">
             <label>GMP Expired Date</label><input type="date" id="mGmpExp" />
           </div>
-          <div class="form-group">
-            <label>Dokumen DMF</label><input type="text" id="mDmf" />
-          </div>
-          <div class="form-group">
-            <label>Referensi / Status VMA</label
-            ><input
+          <div class="form-group form-full">
+            <label>Nomor / Status Dokumen DMF</label>
+            <input
               type="text"
-              id="mVma"
-              placeholder="misal: LV/S3/... atau Proses"
+              id="mDmf"
+              placeholder="misal: Tersedia / US-DMF No. 12345 / Proses / N/A"
             />
           </div>
+          <div class="form-group">
+            <label>Tanggal Terbit DMF (Issue Date)</label>
+            <input type="date" id="mDmfIssueDate" />
+          </div>
+          <div class="form-group">
+            <label>Tanggal Berlaku / Pembaruan DMF (Expiry Date)</label>
+            <input type="date" id="mDmfExp" />
+          </div>
+
+          <div class="section-divider">4. Kesimpulan Compliance</div>
           <div class="form-group">
             <label>Comply Kategori OBAT</label>
             <select id="mComplyObat">
@@ -1902,9 +2188,8 @@
       </div>
     </div>
 
-    <!-- ==================== JAVASCRIPT LOGIC (FETCH API VIA config.js) ==================== -->
+    <!-- ==================== JAVASCRIPT LOGIC ==================== -->
     <script>
-      // URL API diambil dari file terpisah config.js
       const APPS_SCRIPT_URL =
         typeof APP_CONFIG !== "undefined" && APP_CONFIG.APPS_SCRIPT_URL
           ? APP_CONFIG.APPS_SCRIPT_URL
@@ -1914,8 +2199,13 @@
       let appData = {
         projects: [],
         bomList: [],
-        masterBB: [],
-        unreviewedData: { unreviewedMaster: [], unreviewedBom: [] },
+        totalMasterBB: 0,
+        settings: {
+          docExpiryDays: 60,
+          pilotWarningDays: 60,
+          pilotCriticalDays: 30,
+        },
+        unreviewedData: { unreviewedMasterCount: 0, unreviewedBomCount: 0 },
         expiringDocs: [],
       };
       let dtProjects = null,
@@ -1923,9 +2213,10 @@
         dtMaster = null,
         dtUsers = null,
         dtLogs = null;
+      let searchDebounceTimer = null;
 
       // ----------------------------------------------------
-      // HELPER API FETCH (KOMUNIKASI GITHUB -> APPS SCRIPT)
+      // HELPER API FETCH
       // ----------------------------------------------------
       function setLoading(isLoading) {
         document.getElementById("loadingToast").style.display = isLoading
@@ -2052,7 +2343,7 @@
       }
 
       // ----------------------------------------------------
-      // LOGIN & SESSION (MENDUKUNG SESSION STORAGE)
+      // LOGIN & SESSION
       // ----------------------------------------------------
       window.addEventListener("DOMContentLoaded", () => {
         const saved = sessionStorage.getItem("rnd_erela_user");
@@ -2137,6 +2428,9 @@
         document.getElementById("navAdminUsers").style.display = isAdmin
           ? "block"
           : "none";
+        document.getElementById("navAdminSettings").style.display = isAdmin
+          ? "block"
+          : "none";
         document.getElementById("navActivityLog").style.display = isAdmin
           ? "block"
           : "none";
@@ -2174,24 +2468,52 @@
       }
 
       // ----------------------------------------------------
-      // LOAD DATA & RENDER SEMUA TABEL (DATATABLES)
+      // LOAD DATA & RENDER TABEL
       // ----------------------------------------------------
       async function loadDashboard() {
         try {
           const data = await callApi("getDashboardData", {}, currentUser);
           appData = data;
+          populateSettingsForm();
           renderSpvBbNotification();
           renderExpiryNotification();
           populateProjectDropdowns();
           renderProjectsTable();
           renderBomTable();
-          renderMasterBBTable();
+          initMasterBBServerSideTable();
           updateKpis();
           if (currentUser && currentUser.role === "ADMIN") {
             loadActivityLogs();
           }
         } catch (err) {
           alert("Gagal memuat data dashboard: " + err.message);
+        }
+      }
+
+      function populateSettingsForm() {
+        if (!appData.settings) return;
+        document.getElementById("setDocExpiryDays").value =
+          appData.settings.docExpiryDays || 60;
+        document.getElementById("setPilotWarningDays").value =
+          appData.settings.pilotWarningDays || 60;
+        document.getElementById("setPilotCriticalDays").value =
+          appData.settings.pilotCriticalDays || 30;
+      }
+
+      async function submitSystemSettings() {
+        const payload = {
+          docExpiryDays: document.getElementById("setDocExpiryDays").value,
+          pilotWarningDays: document.getElementById("setPilotWarningDays")
+            .value,
+          pilotCriticalDays: document.getElementById("setPilotCriticalDays")
+            .value,
+        };
+        try {
+          const msg = await callApi("saveSystemSettings", payload, currentUser);
+          alert(msg);
+          loadDashboard();
+        } catch (e) {
+          alert(e.message);
         }
       }
 
@@ -2337,7 +2659,7 @@
         dtProjects = $("#tblProjects").DataTable({ pageLength: 10, order: [] });
       }
 
-      // TAB 2: BAHAN BAKU PER PROJECT (13 KOLOM)
+      // TAB 2: BAHAN BAKU PER PROJECT (BOM)
       function renderBomTable() {
         if (dtBom) {
           dtBom.destroy();
@@ -2420,11 +2742,13 @@
         dtBom = $("#tblBom").DataTable({ pageLength: 10, order: [] });
       }
 
-      // TAB 3: KATALOG MASTER BAHAN BAKU (TERMASUK KOLOM VMA_Ref)
-      function renderMasterBBTable() {
+      // ----------------------------------------------------
+      // TAB 3: SERVER-SIDE DATATABLE KATALOG MASTER BAHAN BAKU
+      // ----------------------------------------------------
+      function initMasterBBServerSideTable() {
         if (dtMaster) {
-          dtMaster.destroy();
-          dtMaster = null;
+          dtMaster.ajax.reload(null, false);
+          return;
         }
 
         const canEditMaster = [
@@ -2432,86 +2756,145 @@
           "SPV_BAHAN_BAKU",
           "STAF_SOURCING_HALAL",
         ].includes(currentUser.role);
-        const jenisFilter = document.getElementById("filterMasterJenis").value;
-        const katFilter = document.getElementById("filterMasterKategori").value;
-        const onlyUnreviewed =
-          document.getElementById("chkOnlyUnreviewed").checked;
-        const onlyExpiring = document.getElementById("chkOnlyExpiring").checked;
 
-        const unreviewedIds = new Set(
-          (appData.unreviewedData?.unreviewedMaster || []).map(
-            (x) => x.idMaster,
-          ),
-        );
-        const expiringMap = {};
-        (appData.expiringDocs || []).forEach((d) => {
-          if (!expiringMap[d.idMaster]) expiringMap[d.idMaster] = [];
-          expiringMap[d.idMaster].push(d);
-        });
-
-        let list = appData.masterBB;
-        if (jenisFilter !== "ALL")
-          list = list.filter((m) => m.jenis === jenisFilter);
-        if (katFilter !== "ALL")
-          list = list.filter((m) => m.kategoriBahan === katFilter);
-        if (onlyUnreviewed)
-          list = list.filter((m) => unreviewedIds.has(m.idMaster));
-        if (onlyExpiring) list = list.filter((m) => expiringMap[m.idMaster]);
-
-        document.getElementById("masterBBTableBody").innerHTML = list
-          .map((m) => {
-            const expItems = expiringMap[m.idMaster] || [];
-            const expBadges = expItems
-              .map(
-                (e) =>
-                  `<span class="badge ${e.sisaHari <= 30 ? "bg-red" : "bg-yellow"}">${e.jenisDokumen}: ${e.level}</span>`,
-              )
-              .join(" ");
-
-            const vmaVal = String(m.vma || "").trim();
-            let vmaHtml = `<span class="badge bg-gray">-</span>`;
-            if (vmaVal && vmaVal !== "-" && vmaVal.toUpperCase() !== "N/A") {
-              const isProses = vmaVal.toLowerCase().includes("proses");
-              vmaHtml = isProses
-                ? `<span class="badge bg-yellow">${vmaVal}</span>`
-                : `<span class="badge bg-green">${vmaVal}</span>`;
+        dtMaster = $("#tblMasterBB").DataTable({
+          processing: true,
+          serverSide: true,
+          pageLength: 10,
+          ordering: false,
+          ajax: async function (dataTablesParams, callback) {
+            try {
+              const res = await callApi(
+                "getMasterBBServerSide",
+                {
+                  draw: dataTablesParams.draw,
+                  start: dataTablesParams.start,
+                  length: dataTablesParams.length,
+                  search: dataTablesParams.search.value,
+                  jenisFilter:
+                    document.getElementById("filterMasterJenis").value,
+                  katFilter: document.getElementById("filterMasterKategori")
+                    .value,
+                  sourceFilter:
+                    document.getElementById("filterMasterSource").value,
+                  onlyUnreviewed:
+                    document.getElementById("chkOnlyUnreviewed").checked,
+                  onlyExpiring:
+                    document.getElementById("chkOnlyExpiring").checked,
+                },
+                currentUser,
+                true,
+              );
+              callback(res);
+            } catch (err) {
+              console.error("ServerSide MasterBB Error:", err);
+              callback({
+                draw: dataTablesParams.draw,
+                recordsTotal: 0,
+                recordsFiltered: 0,
+                data: [],
+              });
             }
+          },
+          columns: [
+            {
+              data: null,
+              render: function (m) {
+                return `
+                  <strong>${escapeHtml(m.kode)}</strong> - ${escapeHtml(m.nama)}<br>
+                  <span class="badge ${m.jenis === "Baru" ? "bg-purple" : "bg-gray"}">${escapeHtml(m.jenis)}</span>
+                  <span class="badge ${m.kategoriBahan === "API" ? "bg-blue" : "bg-yellow"}">${escapeHtml(m.kategoriBahan)}</span>
+                `;
+              },
+            },
+            {
+              data: null,
+              render: function (m) {
+                const isMulti = m.sourceType === "Multi Source";
+                const srcBadge = isMulti
+                  ? `<span class="badge bg-purple">Multi Source</span>`
+                  : `<span class="badge bg-gray">Single Source</span>`;
+                return `
+                  ${srcBadge}<br>
+                  <small><b>Mfg:</b> ${escapeHtml(m.manufacture)}<br>
+                  <b>Pemasok:</b> ${escapeHtml(m.pemasok || "-")}<br>
+                  <b>Distributor:</b> ${escapeHtml(m.distributor || "-")}</small>
+                `;
+              },
+            },
+            {
+              data: null,
+              render: function (m) {
+                const vmaVal = String(m.vma || "").trim();
+                let vmaBadge = `<span class="badge bg-gray">VMA: -</span>`;
+                if (
+                  vmaVal &&
+                  vmaVal !== "-" &&
+                  vmaVal.toUpperCase() !== "N/A"
+                ) {
+                  const isProses = vmaVal.toLowerCase().includes("proses");
+                  vmaBadge = isProses
+                    ? `<span class="badge bg-yellow">VMA: ${escapeHtml(vmaVal)}</span>`
+                    : `<span class="badge bg-green">VMA: ${escapeHtml(vmaVal)}</span>`;
+                }
+                return `<small>SP: ${escapeHtml(m.noSP || "-")}<br>MP: ${escapeHtml(m.noMP || "-")}</small><br>${vmaBadge}`;
+              },
+            },
+            {
+              data: null,
+              render: function (m) {
+                const expBadges = (m.expiringItems || [])
+                  .map(
+                    (e) =>
+                      `<span class="badge ${e.sisaHari <= 30 ? "bg-red" : "bg-yellow"}" style="margin-top:2px;">${escapeHtml(e.jenisDokumen)}: ${escapeHtml(e.level)}</span>`,
+                  )
+                  .join(" ");
+                return `
+                  <small>
+                    <b>Halal Exp:</b> ${escapeHtml(m.halalExp || "-")}<br>
+                    <b>GMP:</b> ${escapeHtml(m.statusGMP)} (${escapeHtml(m.gmpExp || "-")})<br>
+                    <b>DMF:</b> ${escapeHtml(m.dmf || "-")} (Terbit: ${escapeHtml(m.dmfIssueDate || "-")} | Exp: <b>${escapeHtml(m.dmfExp || "-")}</b>)
+                  </small><br>
+                  ${expBadges}
+                `;
+              },
+            },
+            {
+              data: null,
+              render: function (m) {
+                return `
+                  <span class="badge ${m.complyObat === "Comply" ? "bg-green" : "bg-red"}">Obat: ${escapeHtml(m.complyObat)}</span><br>
+                  <span class="badge ${m.complySuplemen === "Comply" ? "bg-green" : "bg-red"}" style="margin-top:3px;">Suplemen: ${escapeHtml(m.complySuplemen)}</span>
+                `;
+              },
+            },
+            {
+              data: null,
+              render: function (m) {
+                if (!canEditMaster) {
+                  return `<span style="color:#94a3b8; font-size:12px;">View Only</span>`;
+                }
+                const btnLabel =
+                  currentUser.role === "STAF_SOURCING_HALAL"
+                    ? "Update Halal/Mutu"
+                    : "🔍 Review / Perbarui";
+                return `<button class="btn btn-sm btn-primary" onclick="editMasterBB('${escapeHtml(m.idMaster)}')">${btnLabel}</button>`;
+              },
+            },
+          ],
+        });
+      }
 
-            const btnLabel =
-              currentUser.role === "STAF_SOURCING_HALAL"
-                ? "Update Halal/Mutu"
-                : "🔍 Review Dokumen";
-            const editBtn = canEditMaster
-              ? `<button class="btn btn-sm btn-primary" onclick="editMasterBB('${m.idMaster}')">${btnLabel}</button>`
-              : `<span style="color:#94a3b8; font-size:12px;">View Only</span>`;
-
-            return `<tr>
-          <td>
-            <strong>${m.kode}</strong> - ${m.nama}<br>
-            <span class="badge ${m.jenis === "Baru" ? "bg-purple" : "bg-gray"}">${m.jenis}</span>
-            <span class="badge ${m.kategoriBahan === "API" ? "bg-blue" : "bg-yellow"}">${m.kategoriBahan}</span>
-          </td>
-          <td><small>${m.manufacture}</small></td>
-          <td><small>SP: ${m.noSP || "-"}<br>MP: ${m.noMP || "-"}</small></td>
-          <td><small>${vmaHtml}</small></td>
-          <td>
-            <small>Halal Exp: <b>${m.halalExp || "-"}</b><br>GMP: ${m.statusGMP} (${m.gmpExp || "-"})</small><br>
-            ${expBadges}
-          </td>
-          <td>
-            <span class="badge ${m.complyObat === "Comply" ? "bg-green" : "bg-red"}">Obat: ${m.complyObat}</span><br>
-            <span class="badge ${m.complySuplemen === "Comply" ? "bg-green" : "bg-red"}" style="margin-top:3px;">Suplemen: ${m.complySuplemen}</span>
-          </td>
-          <td>${editBtn}</td>
-        </tr>`;
-          })
-          .join("");
-
-        dtMaster = $("#tblMasterBB").DataTable({ pageLength: 10, order: [] });
+      function reloadMasterBBTable() {
+        if (dtMaster) {
+          dtMaster.ajax.reload();
+        } else {
+          initMasterBBServerSideTable();
+        }
       }
 
       // ----------------------------------------------------
-      // NOTIFIKASI VISUAL & NAVIGASI TAB
+      // NOTIFIKASI VISUAL, POPUP EXPIRED & NAVIGASI TAB
       // ----------------------------------------------------
       function renderSpvBbNotification() {
         const banner = document.getElementById("spvBbAlertBanner");
@@ -2522,12 +2905,12 @@
           banner.style.display = "none";
           return;
         }
-        const uMaster = appData.unreviewedData?.unreviewedMaster || [];
-        const uBom = appData.unreviewedData?.unreviewedBom || [];
-        if (uMaster.length > 0 || uBom.length > 0) {
+        const uMaster = appData.unreviewedData?.unreviewedMasterCount || 0;
+        const uBom = appData.unreviewedData?.unreviewedBomCount || 0;
+        if (uMaster > 0 || uBom > 0) {
           banner.style.display = "block";
           document.getElementById("spvBbAlertText").innerHTML =
-            `Terdapat <b>${uMaster.length} item di Master Bahan Baku</b> dan <b>${uBom.length} bahan pada Project</b> yang masih Proses / Not Comply.`;
+            `Terdapat <b>${uMaster} item di Master Bahan Baku</b> dan <b>${uBom} bahan pada Project</b> yang masih Proses / Not Comply.`;
         } else {
           banner.style.display = "none";
         }
@@ -2545,27 +2928,77 @@
           return;
         }
         const expList = appData.expiringDocs || [];
+        const limitDays = appData.settings?.docExpiryDays || 60;
         if (expList.length > 0) {
           banner.style.display = "block";
+          document.getElementById("expiryAlertTitle").textContent =
+            `🚨 Peringatan Masa Berlaku Dokumen Halal, GMP & DMF (Batas Pengingat: H-${limitDays})!`;
           document.getElementById("expiryAlertText").innerHTML =
-            `Terdapat <b>${expList.length} dokumen Halal / GMP</b> yang kedaluwarsa atau sisa masa berlaku &le; 90 hari.`;
+            `Terdapat <b>${expList.length} dokumen (Halal / GMP / DMF)</b> yang kedaluwarsa atau sisa masa berlaku &le; ${limitDays} hari.`;
         } else {
           banner.style.display = "none";
         }
+      }
+
+      function openExpiryPopupModal() {
+        const expList = appData.expiringDocs || [];
+        const limitDays = appData.settings?.docExpiryDays || 60;
+        document.getElementById("expiryPopupTitle").textContent =
+          `🚨 Daftar Dokumen Expired / Mendekati Expired (≤ ${limitDays} Hari)`;
+
+        const canEditMaster = [
+          "ADMIN",
+          "SPV_BAHAN_BAKU",
+          "STAF_SOURCING_HALAL",
+        ].includes(currentUser.role);
+
+        document.getElementById("expiryPopupTableBody").innerHTML =
+          expList.length === 0
+            ? `<tr><td colspan="4" style="padding:16px; text-align:center; color:#64748b;">Tidak ada dokumen yang mendekati kedaluwarsa.</td></tr>`
+            : expList
+                .map(
+                  (e) => `
+              <tr style="border-bottom:1px solid #f1f5f9;">
+                <td style="padding:10px;">
+                  <strong>${escapeHtml(e.kode)}</strong><br>${escapeHtml(e.nama)}
+                </td>
+                <td style="padding:10px;">
+                  <span class="badge ${e.sourceType === "Multi Source" ? "bg-purple" : "bg-gray"}">${escapeHtml(e.sourceType)}</span><br>
+                  <small><b>Pemasok:</b> ${escapeHtml(e.pemasok)}<br>
+                  <b>Distributor:</b> ${escapeHtml(e.distributor)}</small>
+                </td>
+                <td style="padding:10px;">
+                  <strong>${escapeHtml(e.jenisDokumen)}</strong><br>
+                  Exp: <b>${escapeHtml(e.expDate)}</b><br>
+                  <span class="badge ${e.sisaHari < 0 ? "bg-red" : "bg-yellow"}">${escapeHtml(e.level)}</span>
+                </td>
+                <td style="padding:10px;">
+                  ${
+                    canEditMaster
+                      ? `<button class="btn btn-sm btn-primary" onclick="closeModal('modalExpiryPopup'); editMasterBB('${escapeHtml(e.idMaster)}')">Perbarui</button>`
+                      : `-`
+                  }
+                </td>
+              </tr>
+            `,
+                )
+                .join("");
+
+        document.getElementById("modalExpiryPopup").style.display = "flex";
       }
 
       function goToUnreviewedMaster() {
         document.getElementById("chkOnlyUnreviewed").checked = true;
         document.getElementById("chkOnlyExpiring").checked = false;
         switchTab("tabMasterBB", document.querySelectorAll(".nav-tab")[2]);
-        renderMasterBBTable();
+        reloadMasterBBTable();
       }
 
       function goToExpiringMaster() {
         document.getElementById("chkOnlyExpiring").checked = true;
         document.getElementById("chkOnlyUnreviewed").checked = false;
         switchTab("tabMasterBB", document.querySelectorAll(".nav-tab")[2]);
-        renderMasterBBTable();
+        reloadMasterBBTable();
       }
 
       async function sendManualAlertToSpv() {
@@ -2612,7 +3045,7 @@
       }
 
       // ----------------------------------------------------
-      // MODAL HANDLERS & CRUD ACTIONS
+      // MODAL HANDLERS & CRUD PROJECT
       // ----------------------------------------------------
       function closeModal(id) {
         document.getElementById(id).style.display = "none";
@@ -2739,7 +3172,7 @@
       }
 
       // ----------------------------------------------------
-      // MODAL ADD BOM (SEARCHABLE AUTOCOMPLETE MASTER BB)
+      // MODAL ADD BOM (SERVER-SIDE QUICK SEARCH MASTER BB)
       // ----------------------------------------------------
       function openAddBomModal() {
         const accessibleProjects = getAccessibleProjectsForBom();
@@ -2765,54 +3198,68 @@
         }, 50);
       }
 
-      function filterMasterBBOptions() {
+      function debouncedSearchMasterBB() {
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(executeSearchMasterBB, 280);
+      }
+
+      async function executeSearchMasterBB() {
         const keyword = document
           .getElementById("bomSearchMasterInput")
-          .value.trim()
-          .toLowerCase();
+          .value.trim();
         const dropdown = document.getElementById("bomMasterDropdownList");
 
         document.getElementById("bomSelectMasterBB").value = "";
         document.getElementById("bomSelectedMasterInfo").textContent = "";
 
-        const matches = appData.masterBB
-          .filter((m) => {
-            if (!keyword) return true;
-            const hay =
-              `${m.kode} ${m.nama} ${m.manufacture} ${m.jenis} ${m.kategoriBahan}`.toLowerCase();
-            return hay.includes(keyword);
-          })
-          .slice(0, 50);
-
-        if (matches.length === 0) {
-          dropdown.innerHTML = `<div class="searchable-empty">Bahan baku tidak ditemukan. Cek tab Katalog Master BB.</div>`;
-        } else {
-          dropdown.innerHTML = matches
-            .map((m) => {
-              const complyBadge =
-                m.complyObat === "Comply" || m.complySuplemen === "Comply"
-                  ? `<span class="badge bg-green" style="font-size:10px;">Obat: ${m.complyObat} | Sup: ${m.complySuplemen}</span>`
-                  : `<span class="badge bg-red" style="font-size:10px;">Not Comply</span>`;
-              return `
-                <div class="searchable-option-item" onclick="selectMasterBBForBom('${escapeHtml(m.idMaster)}')">
-                  <div><strong>${escapeHtml(m.kode)}</strong> - ${escapeHtml(m.nama)} <span class="badge bg-blue" style="font-size:10px;">${escapeHtml(m.kategoriBahan)}</span> ${complyBadge}</div>
-                  <div style="color:#64748b; font-size:11.5px; margin-top:2px;">Pabrikan: ${escapeHtml(m.manufacture)} (${escapeHtml(m.jenis)})</div>
-                </div>
-              `;
-            })
-            .join("");
-        }
+        dropdown.innerHTML = `<div class="searchable-empty">⏳ Mencari di Master Bahan Baku...</div>`;
         dropdown.style.display = "block";
+
+        try {
+          const matches = await callApi(
+            "searchMasterBBQuick",
+            { keyword },
+            currentUser,
+            true,
+          );
+          if (!matches || matches.length === 0) {
+            dropdown.innerHTML = `<div class="searchable-empty">Bahan baku tidak ditemukan. Cek tab Katalog Master BB.</div>`;
+          } else {
+            window._lastBomSearchResults = matches;
+            dropdown.innerHTML = matches
+              .map((m) => {
+                const complyBadge =
+                  m.complyObat === "Comply" || m.complySuplemen === "Comply"
+                    ? `<span class="badge bg-green" style="font-size:10px;">Obat: ${m.complyObat} | Sup: ${m.complySuplemen}</span>`
+                    : `<span class="badge bg-red" style="font-size:10px;">Not Comply</span>`;
+                const srcBadge =
+                  m.sourceType === "Multi Source"
+                    ? `<span class="badge bg-purple" style="font-size:10px;">Multi Source</span>`
+                    : "";
+                return `
+                  <div class="searchable-option-item" onclick="selectMasterBBForBom('${escapeHtml(m.idMaster)}')">
+                    <div><strong>${escapeHtml(m.kode)}</strong> - ${escapeHtml(m.nama)} <span class="badge bg-blue" style="font-size:10px;">${escapeHtml(m.kategoriBahan)}</span> ${srcBadge} ${complyBadge}</div>
+                    <div style="color:#64748b; font-size:11.5px; margin-top:2px;">Mfg: ${escapeHtml(m.manufacture)} | Pemasok: ${escapeHtml(m.pemasok || "-")} | Dist: ${escapeHtml(m.distributor || "-")}</div>
+                  </div>
+                `;
+              })
+              .join("");
+          }
+        } catch (err) {
+          dropdown.innerHTML = `<div class="searchable-empty" style="color:#dc2626;">Gagal mencari: ${escapeHtml(err.message)}</div>`;
+        }
       }
 
       function selectMasterBBForBom(idMaster) {
-        const m = appData.masterBB.find((x) => x.idMaster === idMaster);
+        const m = (window._lastBomSearchResults || []).find(
+          (x) => x.idMaster === idMaster,
+        );
         if (!m) return;
         document.getElementById("bomSelectMasterBB").value = m.idMaster;
         document.getElementById("bomSearchMasterInput").value =
           `${m.kode} - ${m.nama} (${m.manufacture})`;
         document.getElementById("bomSelectedMasterInfo").textContent =
-          `✓ Terpilih: ${m.kode} | ${m.nama} [${m.jenis} - ${m.kategoriBahan}]`;
+          `✓ Terpilih: ${m.kode} | ${m.nama} [${m.sourceType} | Pemasok: ${m.pemasok} | Dist: ${m.distributor}]`;
         document.getElementById("bomMasterDropdownList").style.display = "none";
       }
 
@@ -2874,6 +3321,59 @@
         }
       }
 
+      // ----------------------------------------------------
+      // MODAL MASTER BAHAN BAKU (MULTI-SOURCE, DMF & RENEWAL)
+      // ----------------------------------------------------
+      function toggleMultiSourceFields() {
+        const src = document.getElementById("mSourceType").value;
+        const isMulti = src === "Multi Source";
+        document.getElementById("lblPemasok").textContent = isMulti
+          ? "Pemasok / Principal *"
+          : "Pemasok / Principal (Opsional)";
+        document.getElementById("lblDistributor").textContent = isMulti
+          ? "Distributor *"
+          : "Distributor (Opsional)";
+        document.getElementById("multiSourceFieldsWrap").style.background =
+          isMulti ? "#f0fdf4" : "#f8fafc";
+        document.getElementById("multiSourceFieldsWrap").style.borderColor =
+          isMulti ? "#86efac" : "#e2e8f0";
+      }
+
+      function toggleRenewalBox() {
+        const box = document.getElementById("renewalDocBox");
+        box.style.display = box.style.display === "none" ? "block" : "none";
+      }
+
+      function applyDocumentRenewal() {
+        const docType = document.getElementById("renewDocType").value;
+        const issueDt = document.getElementById("renewNewIssueDate").value;
+        const expDt = document.getElementById("renewNewExpDate").value;
+
+        if (!expDt) {
+          return alert("Tanggal Expired / Berlaku Baru wajib diisi!");
+        }
+
+        if (docType === "DMF") {
+          if (issueDt) document.getElementById("mDmfIssueDate").value = issueDt;
+          document.getElementById("mDmfExp").value = expDt;
+          if (!document.getElementById("mDmf").value) {
+            document.getElementById("mDmf").value = "Tersedia (Diperbarui)";
+          }
+        } else if (docType === "GMP") {
+          document.getElementById("mStatusGMP").value = "Valid";
+          document.getElementById("mGmpExp").value = expDt;
+        } else if (docType === "HALAL") {
+          document.getElementById("mHalalExp").value = expDt;
+        }
+
+        document.getElementById("mRenewalNote").value =
+          `Pembaruan Dokumen ${docType} (Exp baru: ${expDt})`;
+        document.getElementById("renewalDocBox").style.display = "none";
+        alert(
+          `Tanggal pembaruan ${docType} berhasil diterapkan ke form! Klik "Simpan Compliance BB" untuk menyimpan ke database.`,
+        );
+      }
+
       function setMasterFormFieldLocks() {
         const isSourcingHalal = currentUser.role === "STAF_SOURCING_HALAL";
         document.getElementById("mNoSP").disabled = isSourcingHalal;
@@ -2883,11 +3383,16 @@
       function openMasterBBModal() {
         document.getElementById("modalMasterTitle").textContent =
           "+ Tambah Master Bahan Baku Baru";
+        document.getElementById("btnQuickRenewDoc").style.display = "none";
+        document.getElementById("renewalDocBox").style.display = "none";
         document.getElementById("mOldId").value = "";
+        document.getElementById("mRenewalNote").value = "";
         [
           "mKode",
           "mNama",
           "mManufacture",
+          "mPemasok",
+          "mDistributor",
           "mPustaka",
           "mNoSP",
           "mNoMP",
@@ -2895,46 +3400,64 @@
           "mHalalExp",
           "mGmpExp",
           "mDmf",
+          "mDmfIssueDate",
+          "mDmfExp",
           "mVma",
         ].forEach((id) => {
           document.getElementById(id).value = "";
         });
+        document.getElementById("mSourceType").value = "Single Source";
         document.getElementById("mJenis").value = "Baru";
         document.getElementById("mKategoriBahan").value = "API";
         document.getElementById("mStatusGMP").value = "Proses";
         document.getElementById("mComplyObat").value = "Not Comply";
         document.getElementById("mComplySuplemen").value = "Not Comply";
+        toggleMultiSourceFields();
         setMasterFormFieldLocks();
         document.getElementById("modalMasterBB").style.display = "flex";
       }
 
-      function editMasterBB(idMaster) {
-        const m = appData.masterBB.find((x) => x.idMaster === idMaster);
-        if (!m)
-          return alert(
-            "Data Master Bahan Baku tidak ditemukan untuk item ini.",
-          );
-        document.getElementById("modalMasterTitle").textContent =
-          "Review / Edit Dokumen Compliance Bahan Baku";
-        document.getElementById("mOldId").value = m.idMaster;
-        document.getElementById("mKode").value = m.kode;
-        document.getElementById("mNama").value = m.nama;
-        document.getElementById("mManufacture").value = m.manufacture;
-        document.getElementById("mJenis").value = m.jenis;
-        document.getElementById("mKategoriBahan").value = m.kategoriBahan;
-        document.getElementById("mPustaka").value = m.pustaka || "";
-        document.getElementById("mNoSP").value = m.noSP || "";
-        document.getElementById("mNoMP").value = m.noMP || "";
-        document.getElementById("mNoHalal").value = m.noHalal || "";
-        document.getElementById("mHalalExp").value = m.halalExp || "";
-        document.getElementById("mStatusGMP").value = m.statusGMP || "Proses";
-        document.getElementById("mGmpExp").value = m.gmpExp || "";
-        document.getElementById("mDmf").value = m.dmf || "";
-        document.getElementById("mVma").value = m.vma || "";
-        document.getElementById("mComplyObat").value = m.complyObat;
-        document.getElementById("mComplySuplemen").value = m.complySuplemen;
-        setMasterFormFieldLocks();
-        document.getElementById("modalMasterBB").style.display = "flex";
+      async function editMasterBB(idMaster) {
+        try {
+          const m = await callApi("getMasterBBById", { idMaster }, currentUser);
+          document.getElementById("modalMasterTitle").textContent =
+            "Review / Pembaruan Dokumen Compliance Bahan Baku";
+          document.getElementById("btnQuickRenewDoc").style.display =
+            "inline-flex";
+          document.getElementById("renewalDocBox").style.display = "none";
+          document.getElementById("mRenewalNote").value = "";
+
+          document.getElementById("mOldId").value = m.idMaster;
+          document.getElementById("mKode").value = m.kode;
+          document.getElementById("mNama").value = m.nama;
+          document.getElementById("mManufacture").value = m.manufacture;
+          document.getElementById("mSourceType").value =
+            m.sourceType || "Single Source";
+          document.getElementById("mPemasok").value = m.pemasok || "";
+          document.getElementById("mDistributor").value = m.distributor || "";
+          document.getElementById("mJenis").value = m.jenis;
+          document.getElementById("mKategoriBahan").value = m.kategoriBahan;
+          document.getElementById("mPustaka").value = m.pustaka || "";
+          document.getElementById("mNoSP").value = m.noSP || "";
+          document.getElementById("mNoMP").value = m.noMP || "";
+          document.getElementById("mNoHalal").value = m.noHalal || "";
+          document.getElementById("mHalalExp").value = m.halalExp || "";
+          document.getElementById("mStatusGMP").value =
+            m.statusGMP || "Proses";
+          document.getElementById("mGmpExp").value = m.gmpExp || "";
+          document.getElementById("mDmf").value = m.dmf || "";
+          document.getElementById("mDmfIssueDate").value = m.dmfIssueDate || "";
+          document.getElementById("mDmfExp").value = m.dmfExp || "";
+          document.getElementById("mVma").value = m.vma || "";
+          document.getElementById("mComplyObat").value = m.complyObat;
+          document.getElementById("mComplySuplemen").value = m.complySuplemen;
+
+          toggleMultiSourceFields();
+          setMasterFormFieldLocks();
+          document.getElementById("modalMasterBB").style.display = "flex";
+        } catch (e) {
+          alert(e.message);
+        }
       }
 
       async function submitMasterBB() {
@@ -2943,6 +3466,9 @@
           kode: document.getElementById("mKode").value,
           nama: document.getElementById("mNama").value,
           manufacture: document.getElementById("mManufacture").value,
+          sourceType: document.getElementById("mSourceType").value,
+          pemasok: document.getElementById("mPemasok").value,
+          distributor: document.getElementById("mDistributor").value,
           jenis: document.getElementById("mJenis").value,
           kategoriBahan: document.getElementById("mKategoriBahan").value,
           pustaka: document.getElementById("mPustaka").value,
@@ -2953,12 +3479,24 @@
           statusGMP: document.getElementById("mStatusGMP").value,
           gmpExp: document.getElementById("mGmpExp").value,
           dmf: document.getElementById("mDmf").value,
+          dmfIssueDate: document.getElementById("mDmfIssueDate").value,
+          dmfExp: document.getElementById("mDmfExp").value,
           vma: document.getElementById("mVma").value,
           complyObat: document.getElementById("mComplyObat").value,
           complySuplemen: document.getElementById("mComplySuplemen").value,
+          renewalDocNote: document.getElementById("mRenewalNote").value,
         };
-        if (!payload.kode || !payload.nama || !payload.manufacture)
+        if (!payload.kode || !payload.nama || !payload.manufacture) {
           return alert("Kode, Nama, dan Manufacture wajib diisi!");
+        }
+        if (
+          payload.sourceType === "Multi Source" &&
+          (!payload.pemasok.trim() || !payload.distributor.trim())
+        ) {
+          return alert(
+            "Untuk bahan Multi Source, Pemasok dan Distributor wajib diisi!",
+          );
+        }
         try {
           const msg = await callApi(
             "saveMasterBahanBaku",
